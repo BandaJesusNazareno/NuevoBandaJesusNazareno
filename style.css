@@ -110,6 +110,8 @@ body {
 .badge.concierto { background-color: #8b5cf6; color: #fff; }
 .badge.procesión { background-color: #22c55e; color: #fff; }
 .badge.reunión { background-color: #f59e0b; color: #fff; }
+.badge.pasacalle { background-color: #06b6d4; color: #070a14; }
+.badge.reyes-magos { background-color: #eab308; color: #070a14; }
 
 .footer {
     text-align: center;
