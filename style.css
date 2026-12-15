@@ -120,16 +120,45 @@ body {
     margin-top: 30px;
 }
 
-.btn-youtube {
-    display: inline-block;
-    background-color: #ef4444;
-    color: white;
-    padding: 8px 16px;
-    border-radius: 6px;
+.footer-redes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.btn-youtube,
+.btn-tiktok {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
     text-decoration: none;
     font-weight: 600;
     font-size: 0.85rem;
-    margin-top: 10px;
+    line-height: 1;
+    box-sizing: border-box;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.btn-youtube {
+    background-color: #ef4444;
+    color: white;
+    border: 1px solid #ef4444;
+}
+
+.btn-tiktok {
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: -1.5px 0 5px rgba(37, 244, 238, 0.35), 1.5px 0 5px rgba(254, 44, 85, 0.35);
+    transition: transform 0.2s;
 }
 
 .modal {
