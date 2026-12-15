@@ -26,6 +26,18 @@ var esAdmin = localStorage.getItem("bandaAdmin") === "true";
 var idEventoEditando = null;
 var eventosMap = {};
 
+function normalizarClaseTipo(tipo) {
+    if (!tipo) return 'evento';
+    return tipo
+        .toString()
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '');
+}
+
 function formatearFecha(fechaOriginal) {
     if (!fechaOriginal) return '';
     var partes = fechaOriginal.split('-');
@@ -196,9 +208,10 @@ function escucharEventos() {
             var fechaFormateada = formatearFecha(evento.fecha);
             var nombreDia = obtenerNombreDia(evento.fecha);
             var spanDia = nombreDia ? ' <span style="color: #D4AF37; font-weight: 600; text-transform: capitalize;">(' + nombreDia + ')</span>' : '';
+            var claseTipo = normalizarClaseTipo(evento.tipo);
 
             var htmlTarjeta = '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
-                '<span class="badge ' + (evento.tipo ? evento.tipo.toLowerCase() : '') + '">' + (evento.tipo || 'Evento') + '</span>' +
+                '<span class="badge ' + claseTipo + '">' + (evento.tipo || 'Evento') + '</span>' +
                 '<div style="display: flex; align-items: center; gap: 8px;">' +
                 '<span style="color: #D4AF37; font-weight: 700; font-size: 0.95rem;">' + (evento.hora || '') + '</span>';
 
@@ -333,7 +346,7 @@ function verificarActoEnFecha(fechaSeleccionada) {
 
     if (eventoEncontrado) {
         var tipo = eventoEncontrado.tipo || 'Evento';
-        var tipoClase = tipo.toLowerCase();
+        var tipoClase = normalizarClaseTipo(tipo);
         var titulo = eventoEncontrado.titulo || '';
         var hora = eventoEncontrado.hora || '';
 
@@ -410,7 +423,7 @@ function cargarComponentesYAsistencia() {
     for (var idEv in eventosMap) {
         var ev = eventosMap[idEv];
         if (ev.fecha && ev.tipo) {
-            tiposPorFecha[ev.fecha] = ev.tipo.toLowerCase();
+            tiposPorFecha[ev.fecha] = normalizarClaseTipo(ev.tipo);
         }
     }
 
@@ -486,7 +499,7 @@ function cargarComponentesYAsistencia() {
                     }
 
                     var tiposDelMusico = conteoPorTipo[idComp] || {};
-                    var tiposDisponibles = ['ensayo', 'procesion', 'reunion', 'concierto'];
+                    var tiposDisponibles = ['ensayo', 'procesion', 'reunion', 'concierto', 'pasacalle', 'reyes-magos'];
                     var badgesHTML = '';
 
                     for (var i = 0; i < tiposDisponibles.length; i++) {
