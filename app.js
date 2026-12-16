@@ -21,10 +21,16 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const eventosRef = db.collection("eventos");
+const proximosActosRef = db.collection("proximos_actos");
+const contratosSS2027Ref = db.collection("contratos_ss_2027");
 
 var esAdmin = localStorage.getItem("bandaAdmin") === "true";
 var idEventoEditando = null;
+var idProximoActoEditando = null;
+var idContratoSSEditando = null;
 var eventosMap = {};
+var proximosActosMap = {};
+var contratosSSMap = {};
 
 function actualizarVisibilidadAdmin() {
     document.querySelectorAll(".admin-only").forEach(function(el) {
@@ -40,8 +46,26 @@ function actualizarVisibilidadAdmin() {
 
 function abrirModalProximamente() {
     if (!esAdmin) return;
-    document.getElementById("modalProximamente").style.display = "flex";
+    document.getElementById("modalProximamente").style.display = "block";
     document.body.style.overflow = 'hidden';
+    window.scrollTo(0, 0);
+    cargarProximosActos();
+}
+
+function cerrarModalProximamente() {
+    document.getElementById("modalProximamente").style.display = "none";
+    document.body.style.overflow = 'auto';
+    window.scrollTo(0, 0);
+}
+
+function abrirContratosSS2027() {
+    if (!esAdmin) return;
+    document.getElementById("modalContratosSS2027").style.display = "block";
+    cargarContratosSS2027();
+}
+
+function cerrarContratosSS2027() {
+    document.getElementById("modalContratosSS2027").style.display = "none";
 }
 
 function normalizarClaseTipo(tipo) {
@@ -101,7 +125,12 @@ function pedirClave() {
 
 function cerrarModal(idModal) {
     document.getElementById(idModal).style.display = "none";
-    if (document.querySelectorAll('.modal[style*="flex"]').length === 0) {
+    var hayPantallaCompleta =
+        document.getElementById('modalAsistencia').style.display === 'block' ||
+        document.getElementById('modalProximamente').style.display === 'block' ||
+        document.getElementById('modalContratosSS2027').style.display === 'block';
+
+    if (!hayPantallaCompleta && document.querySelectorAll('.modal[style*="flex"]').length === 0) {
         document.body.style.overflow = 'auto';
     }
 }
@@ -144,6 +173,8 @@ function cerrarSesionAdmin() {
     esAdmin = false;
     localStorage.removeItem("bandaAdmin");
     cerrarModal('modalMenuAdmin');
+    cerrarContratosSS2027();
+    cerrarModalProximamente();
     
     var btnFlotante = document.getElementById("btnFlotanteAgregar");
     if (btnFlotante) btnFlotante.remove();
@@ -174,6 +205,252 @@ function abrirFormularioDirecto() {
     } else {
         pedirClave();
     }
+}
+
+// =========================================================
+// GESTIÓN DE CONTRATOS SEMANA SANTA 2027 (AL PINCHAR LA FOTO)
+// =========================================================
+function abrirFormContratoSS() {
+    if (!esAdmin) return;
+    idContratoSSEditando = null;
+    document.getElementById("formContratoSS").reset();
+    document.getElementById("tituloModalContratoSS").innerText = "Añadir Contrato Semana Santa 2027";
+    document.getElementById("modalFormContratoSS").style.display = "flex";
+}
+
+function cargarEdicionContratoSS(id) {
+    if (!esAdmin) return;
+    var c = contratosSSMap[id];
+    if (!c) return;
+
+    idContratoSSEditando = id;
+    document.getElementById("tituloModalContratoSS").innerText = "Editar Contrato Semana Santa 2027";
+    document.getElementById("jornadaContratoSS").value = c.jornada || "Domingo de Ramos";
+    document.getElementById("fechaContratoSS").value = c.fecha || "";
+    document.getElementById("hermandadContratoSS").value = c.hermandad || "";
+    document.getElementById("localidadContratoSS").value = c.localidad || "";
+    document.getElementById("horarioContratoSS").value = c.horario || "";
+    document.getElementById("detallesContratoSS").value = c.detalles || "";
+
+    document.getElementById("modalFormContratoSS").style.display = "flex";
+}
+
+function guardarContratoSS(e) {
+    if (e) e.preventDefault();
+    if (!esAdmin) return;
+
+    var datos = {
+        jornada: document.getElementById("jornadaContratoSS").value,
+        fecha: document.getElementById("fechaContratoSS").value,
+        hermandad: document.getElementById("hermandadContratoSS").value,
+        localidad: document.getElementById("localidadContratoSS").value,
+        horario: document.getElementById("horarioContratoSS").value,
+        detalles: document.getElementById("detallesContratoSS").value
+    };
+
+    if (idContratoSSEditando) {
+        contratosSS2027Ref.doc(idContratoSSEditando).update(datos)
+            .then(function() {
+                idContratoSSEditando = null;
+                document.getElementById("formContratoSS").reset();
+                cerrarModal('modalFormContratoSS');
+                cargarContratosSS2027();
+            })
+            .catch(function(err) { alert("Error: " + err.message); });
+    } else {
+        contratosSS2027Ref.add(datos)
+            .then(function() {
+                document.getElementById("formContratoSS").reset();
+                cerrarModal('modalFormContratoSS');
+                cargarContratosSS2027();
+            })
+            .catch(function(err) { alert("Error: " + err.message); });
+    }
+}
+
+function borrarContratoSS(id) {
+    if (!esAdmin) return;
+    if (confirm("¿Seguro que quieres eliminar este contrato de Semana Santa 2027?")) {
+        contratosSS2027Ref.doc(id).delete()
+            .then(function() { cargarContratosSS2027(); })
+            .catch(function(err) { alert("Error al eliminar: " + err.message); });
+    }
+}
+
+function cargarContratosSS2027() {
+    var contenedor = document.getElementById("listaContratosSS2027");
+    if (!contenedor) return;
+
+    contratosSS2027Ref.get().then(function(snapshot) {
+        contenedor.innerHTML = "";
+        contratosSSMap = {};
+
+        if (snapshot.empty) {
+            contenedor.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:0.9rem; padding:20px 0;">Aún no hay contratos añadidos para Semana Santa 2027.</p>';
+            return;
+        }
+
+        var arr = [];
+        snapshot.forEach(function(doc) {
+            var d = doc.data();
+            d.id = doc.id;
+            contratosSSMap[doc.id] = d;
+            arr.push(d);
+        });
+
+        arr.sort(function(a, b) {
+            if (!a.fecha) return 1;
+            if (!b.fecha) return -1;
+            return a.fecha.localeCompare(b.fecha);
+        });
+
+        arr.forEach(function(c) {
+            var fechaFmt = formatearFecha(c.fecha);
+            var card = document.createElement("div");
+            card.className = "tarjeta-evento";
+            card.innerHTML =
+                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+                    '<span class="badge jornada-ss">' + (c.jornada || 'Semana Santa') + '</span>' +
+                    '<div style="display: flex; align-items: center; gap: 8px;">' +
+                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + (c.horario || '') + '</span>' +
+                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionContratoSS(\'' + c.id + '\')" title="Editar">✏️</button>' +
+                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarContratoSS(\'' + c.id + '\')" title="Eliminar">✕</button>' +
+                    '</div>' +
+                '</div>' +
+                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + (c.hermandad || '') + '</h3>' +
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + '</p>' +
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Localidad:</strong> ' + (c.localidad || '') + '</p>' +
+                (c.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + c.detalles + '</p>' : '');
+            contenedor.appendChild(card);
+        });
+    }).catch(function(err) {
+        console.error("Error cargando contratos SS 2027:", err);
+    });
+}
+
+// =========================================================
+// GESTIÓN DE PRÓXIMOS ACTOS (CONCIERTOS, PROCESIONES, CRUCES)
+// =========================================================
+function abrirFormProximoActo() {
+    if (!esAdmin) return;
+    idProximoActoEditando = null;
+    document.getElementById("formProximoActo").reset();
+    document.getElementById("tituloModalProximoActo").innerText = "Nuevo Acto Próximo";
+    document.getElementById("modalFormProximoActo").style.display = "flex";
+}
+
+function cargarEdicionProximoActo(id) {
+    if (!esAdmin) return;
+    var act = proximosActosMap[id];
+    if (!act) return;
+
+    idProximoActoEditando = id;
+    document.getElementById("tituloModalProximoActo").innerText = "Editar Acto Próximo";
+    document.getElementById("tituloProximoActo").value = act.titulo || "";
+    document.getElementById("tipoProximoActo").value = act.tipo || "Concierto";
+    document.getElementById("horaProximoActo").value = act.hora || "";
+    document.getElementById("fechaProximoActo").value = act.fecha || "";
+    document.getElementById("lugarProximoActo").value = act.lugar || "";
+    document.getElementById("detallesProximoActo").value = act.detalles || "";
+
+    document.getElementById("modalFormProximoActo").style.display = "flex";
+}
+
+function guardarProximoActo(e) {
+    if (e) e.preventDefault();
+    if (!esAdmin) return;
+
+    var datos = {
+        titulo: document.getElementById("tituloProximoActo").value,
+        tipo: document.getElementById("tipoProximoActo").value,
+        hora: document.getElementById("horaProximoActo").value,
+        fecha: document.getElementById("fechaProximoActo").value,
+        lugar: document.getElementById("lugarProximoActo").value,
+        detalles: document.getElementById("detallesProximoActo").value
+    };
+
+    if (idProximoActoEditando) {
+        proximosActosRef.doc(idProximoActoEditando).update(datos)
+            .then(function() {
+                idProximoActoEditando = null;
+                document.getElementById("formProximoActo").reset();
+                cerrarModal('modalFormProximoActo');
+                cargarProximosActos();
+            })
+            .catch(function(err) { alert("Error: " + err.message); });
+    } else {
+        proximosActosRef.add(datos)
+            .then(function() {
+                document.getElementById("formProximoActo").reset();
+                cerrarModal('modalFormProximoActo');
+                cargarProximosActos();
+            })
+            .catch(function(err) { alert("Error: " + err.message); });
+    }
+}
+
+function borrarProximoActo(id) {
+    if (!esAdmin) return;
+    if (confirm("¿Seguro que quieres eliminar este acto próximo?")) {
+        proximosActosRef.doc(id).delete()
+            .then(function() { cargarProximosActos(); })
+            .catch(function(err) { alert("Error al eliminar: " + err.message); });
+    }
+}
+
+function cargarProximosActos() {
+    var contenedor = document.getElementById("listaProximosActos");
+    if (!contenedor) return;
+
+    proximosActosRef.get().then(function(snapshot) {
+        contenedor.innerHTML = "";
+        proximosActosMap = {};
+
+        if (snapshot.empty) {
+            contenedor.innerHTML = '<p style="text-align:center; color:#94a3b8; font-size:0.88rem; padding:15px 0;">No hay conciertos ni Cruces de Mayo apuntados todavía.</p>';
+            return;
+        }
+
+        var arr = [];
+        snapshot.forEach(function(doc) {
+            var d = doc.data();
+            d.id = doc.id;
+            proximosActosMap[doc.id] = d;
+            arr.push(d);
+        });
+
+        arr.sort(function(a, b) {
+            if (!a.fecha) return 1;
+            if (!b.fecha) return -1;
+            return a.fecha.localeCompare(b.fecha);
+        });
+
+        arr.forEach(function(act) {
+            var fechaFmt = formatearFecha(act.fecha);
+            var nombreDia = obtenerNombreDia(act.fecha);
+            var spanDia = nombreDia ? ' <span style="color: #D4AF37; font-weight: 600; text-transform: capitalize;">(' + nombreDia + ')</span>' : '';
+            var claseTipo = normalizarClaseTipo(act.tipo);
+
+            var card = document.createElement("div");
+            card.className = "tarjeta-evento";
+            card.innerHTML =
+                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+                    '<span class="badge ' + claseTipo + '">' + (act.tipo || 'Acto') + '</span>' +
+                    '<div style="display: flex; align-items: center; gap: 8px;">' +
+                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + (act.hora || '') + '</span>' +
+                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionProximoActo(\'' + act.id + '\')" title="Editar">✏️</button>' +
+                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarProximoActo(\'' + act.id + '\')" title="Eliminar">✕</button>' +
+                    '</div>' +
+                '</div>' +
+                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + (act.titulo || '') + '</h3>' +
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + spanDia + '</p>' +
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + (act.lugar || '') + '</p>' +
+                (act.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + act.detalles + '</p>' : '');
+            contenedor.appendChild(card);
+        });
+    }).catch(function(err) {
+        console.error("Error cargando próximos actos:", err);
+    });
 }
 
 function escucharEventos() {
@@ -725,4 +1002,3 @@ function solicitarPermisoNotificaciones() {
         alert('Error: El Service Worker no está listo: ' + err.message);
     });
 }
-
