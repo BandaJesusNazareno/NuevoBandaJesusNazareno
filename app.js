@@ -26,6 +26,24 @@ var esAdmin = localStorage.getItem("bandaAdmin") === "true";
 var idEventoEditando = null;
 var eventosMap = {};
 
+function actualizarVisibilidadAdmin() {
+    document.querySelectorAll(".admin-only").forEach(function(el) {
+        if (!esAdmin) {
+            el.style.display = "none";
+        } else if (el.id === "barraAdminExtra") {
+            el.style.display = "flex";
+        } else {
+            el.style.display = "block";
+        }
+    });
+}
+
+function abrirModalProximamente() {
+    if (!esAdmin) return;
+    document.getElementById("modalProximamente").style.display = "flex";
+    document.body.style.overflow = 'hidden';
+}
+
 function normalizarClaseTipo(tipo) {
     if (!tipo) return 'evento';
     return tipo
@@ -112,10 +130,7 @@ function validarClave() {
         cerrarModal("modalClave");
         crearBotonFlotante();
         escucharEventos();
-        
-        document.querySelectorAll(".admin-only").forEach(function(el) {
-            el.style.display = "block";
-        });
+        actualizarVisibilidadAdmin();
 
         if (document.getElementById("modalAsistencia").style.display === "block") {
             cargarComponentesYAsistencia();
@@ -133,9 +148,7 @@ function cerrarSesionAdmin() {
     var btnFlotante = document.getElementById("btnFlotanteAgregar");
     if (btnFlotante) btnFlotante.remove();
 
-    document.querySelectorAll(".admin-only").forEach(function(el) {
-        el.style.display = "none";
-    });
+    actualizarVisibilidadAdmin();
 
     escucharEventos();
 }
@@ -240,9 +253,7 @@ escucharEventos();
 if (esAdmin) {
     crearBotonFlotante();
     document.addEventListener("DOMContentLoaded", function() {
-        document.querySelectorAll(".admin-only").forEach(function(el) {
-            el.style.display = "block";
-        });
+        actualizarVisibilidadAdmin();
     });
 }
 
@@ -714,3 +725,4 @@ function solicitarPermisoNotificaciones() {
         alert('Error: El Service Worker no está listo: ' + err.message);
     });
 }
+
