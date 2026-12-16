@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Banda Jesús Nazareno - Agenda Oficial</title>
     <!-- Versión actualizada para forzar la caché del móvil -->
-    <link rel="stylesheet" href="style.css?v=435">
+    <link rel="stylesheet" href="style.css?v=437">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -104,15 +104,178 @@
         </div>
     </div>
 
-    <!-- Modal Próximamente (Solo Admin) -->
-    <div id="modalProximamente" class="modal">
-        <div class="modal-contenido modal-sm" style="text-align: center;">
-            <div class="modal-header">
-                <h3>Próximamente</h3>
-                <span class="btn-cerrar" onclick="cerrarModal('modalProximamente')">&times;</span>
+    <!-- Pantalla Completa: Próximamente (Solo Admin) -->
+    <div id="modalProximamente" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--color-fondo); overflow-y: auto; overscroll-behavior-y: contain; padding: 15px; box-sizing: border-box;">
+        <div style="max-width: 700px; width: 100%; margin: 0 auto; padding-bottom: 50px; box-sizing: border-box;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--color-secundario); padding-bottom: 12px;">
+                <h3 style="color: var(--color-secundario); font-size: 1.25rem; margin: 0;">Próximamente</h3>
+                <button type="button" class="btn-secundario" onclick="cerrarModalProximamente()" style="padding: 6px 14px;">⬅ Volver</button>
             </div>
-            <p id="contenidoProximamente" style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 20px;">Sección en preparación.</p>
-            <button type="button" class="btn-principal" onclick="cerrarModal('modalProximamente')" style="width: 100%;">Volver</button>
+
+            <!-- Tarjeta con el Cartel de Semana Santa 2027 (Al pinchar abre los contratos de SS 2027) -->
+            <div class="tarjeta-cartel-ss2027" onclick="abrirContratosSS2027()" title="Pulsa para ver los contratos de Semana Santa 2027">
+                <img src="semana-santa-cartel.jpg" alt="Semana Santa de Andalucía 2027" class="img-cartel-ss2027">
+                <div class="pie-cartel-ss2027">
+                    <span>📜 Contratos Semana Santa 2027</span>
+                    <span style="font-size: 0.85rem; color: #f8fafc;">Toca la imagen para abrir ➔</span>
+                </div>
+            </div>
+
+            <!-- Apartado para Conciertos, Procesiones y Cruces de Mayo -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 28px; margin-bottom: 12px; border-bottom: 1px solid #334155; padding-bottom: 8px;">
+                <div>
+                    <h3 style="color: var(--color-secundario); font-size: 1.1rem; margin: 0;">Conciertos, Procesiones y Cruces de Mayo</h3>
+                    <p style="color: #94a3b8; font-size: 0.8rem; margin: 3px 0 0 0;">Previsión de próximos contratos y salidas</p>
+                </div>
+                <button type="button" class="btn-principal" onclick="abrirFormProximoActo()" style="padding: 7px 12px; font-size: 0.85rem;">+ Añadir</button>
+            </div>
+
+            <div id="listaProximosActos">
+                <!-- Se cargan dinámicamente desde Firebase -->
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button type="button" class="btn-secundario" onclick="cerrarModalProximamente()" style="width: 100%; padding: 12px; box-sizing: border-box;">⬅ Volver a la Agenda</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pantalla Completa: Contratos Semana Santa 2027 (Se abre al pinchar la foto) -->
+    <div id="modalContratosSS2027" style="display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--color-fondo); overflow-y: auto; overscroll-behavior-y: contain; padding: 15px; box-sizing: border-box;">
+        <div style="max-width: 700px; width: 100%; margin: 0 auto; padding-bottom: 50px; box-sizing: border-box;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid var(--color-secundario); padding-bottom: 12px;">
+                <h3 style="color: var(--color-secundario); font-size: 1.2rem; margin: 0;">Semana Santa 2027</h3>
+                <button type="button" class="btn-secundario" onclick="cerrarContratosSS2027()" style="padding: 6px 14px;">⬅ Volver</button>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <p style="color: #cbd5e1; font-size: 0.88rem; margin: 0;">Salidas y contratos cerrados para 2027</p>
+                <button type="button" class="btn-principal" onclick="abrirFormContratoSS()" style="padding: 8px 14px; font-size: 0.85rem;">+ Añadir Contrato</button>
+            </div>
+
+            <div id="listaContratosSS2027">
+                <!-- Contratos de Semana Santa 2027 desde Firebase -->
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button type="button" class="btn-secundario" onclick="cerrarContratosSS2027()" style="width: 100%; padding: 12px; box-sizing: border-box;">⬅ Volver a Próximamente</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Formulario: Añadir/Editar Contrato Semana Santa 2027 -->
+    <div id="modalFormContratoSS" class="modal" style="z-index: 10010;">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 id="tituloModalContratoSS">Contrato Semana Santa 2027</h3>
+                <span class="btn-cerrar" onclick="cerrarModal('modalFormContratoSS')">&times;</span>
+            </div>
+            <form id="formContratoSS" onsubmit="guardarContratoSS(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Jornada</label>
+                        <select id="jornadaContratoSS">
+                            <option value="Viernes de Dolores">Viernes de Dolores</option>
+                            <option value="Sábado de Pasión">Sábado de Pasión</option>
+                            <option value="Domingo de Ramos">Domingo de Ramos</option>
+                            <option value="Lunes Santo">Lunes Santo</option>
+                            <option value="Martes Santo">Martes Santo</option>
+                            <option value="Miércoles Santo">Miércoles Santo</option>
+                            <option value="Jueves Santo">Jueves Santo</option>
+                            <option value="Madrugá">Madrugá</option>
+                            <option value="Viernes Santo">Viernes Santo</option>
+                            <option value="Sábado Santo">Sábado Santo</option>
+                            <option value="Domingo de Resurrección">Domingo de Resurrección</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaContratoSS" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Hermandad / Cofradía</label>
+                    <input type="text" id="hermandadContratoSS" placeholder="Ej. Hdad. de Jesús Nazareno" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Localidad</label>
+                        <input type="text" id="localidadContratoSS" placeholder="Ej. Sevilla" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Horario</label>
+                        <input type="text" id="horarioContratoSS" placeholder="Ej. 17:00 a 01:30 h" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Detalles / Condiciones (Opcional)</label>
+                    <textarea id="detallesContratoSS" rows="3" placeholder="Ej. Cruz de Guía / Misterio, precio, bus..."></textarea>
+                </div>
+
+                <div class="modal-botones">
+                    <button type="button" class="btn-secundario" onclick="cerrarModal('modalFormContratoSS')">Cancelar</button>
+                    <button type="submit" class="btn-principal">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Formulario: Añadir/Editar Próximo Acto (Conciertos, Procesiones, Cruces de Mayo) -->
+    <div id="modalFormProximoActo" class="modal" style="z-index: 10010;">
+        <div class="modal-contenido">
+            <div class="modal-header">
+                <h3 id="tituloModalProximoActo">Nuevo Acto Próximo</h3>
+                <span class="btn-cerrar" onclick="cerrarModal('modalFormProximoActo')">&times;</span>
+            </div>
+            <form id="formProximoActo" onsubmit="guardarProximoActo(event)">
+                <div class="form-group">
+                    <label>Nombre del Acto</label>
+                    <input type="text" id="tituloProximoActo" placeholder="Ej. Cruz de Mayo Barrio..." required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="tipoProximoActo">
+                            <option value="Concierto">Concierto</option>
+                            <option value="Procesión">Procesión</option>
+                            <option value="Cruz de Mayo">Cruz de Mayo</option>
+                            <option value="Pasacalle">Pasacalle</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hora</label>
+                        <input type="text" id="horaProximoActo" placeholder="Ej. 19:00 h" required>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="fechaProximoActo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lugar / Localidad</label>
+                        <input type="text" id="lugarProximoActo" placeholder="Ej. Sevilla" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Detalles (Opcional)</label>
+                    <textarea id="detallesProximoActo" rows="3" placeholder="Ej. Pendiente de firma, traje de gala..."></textarea>
+                </div>
+
+                <div class="modal-botones">
+                    <button type="button" class="btn-secundario" onclick="cerrarModal('modalFormProximoActo')">Cancelar</button>
+                    <button type="submit" class="btn-principal">Guardar</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -245,6 +408,6 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=435"></script>
+    <script src="app.js?v=437"></script>
 </body>
 </html>
