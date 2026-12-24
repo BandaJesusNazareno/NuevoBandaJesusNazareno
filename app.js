@@ -266,6 +266,8 @@ auth.onAuthStateChanged(function(usuario) {
     var ahoraEsAdmin = !!usuario && usuario.email === ADMIN_EMAIL;
     if (ahoraEsAdmin === esAdmin) return;
     esAdmin = ahoraEsAdmin;
+    modoBorrarVarios = false;
+    actosMarcados = {};
 
     if (esAdmin) {
         crearBotonFlotante();
@@ -302,6 +304,7 @@ function abrirFormularioDirecto() {
     if (esAdmin) {
         idEventoEditando = null;
         document.getElementById("formEvento").reset();
+        prepararRepetir(true);
         document.getElementById("tituloPanelAdmin").innerText = "Añadir Nuevo Acto";
         document.getElementById("panelAdmin").style.display = "flex";
         document.body.style.overflow = 'hidden';
@@ -563,74 +566,234 @@ var dejarDeEscucharEventos = null;
 function escucharEventos() {
     if (dejarDeEscucharEventos) dejarDeEscucharEventos();
     dejarDeEscucharEventos = eventosRef.onSnapshot(function(snapshot) {
-        var lista = document.getElementById("listaEventos");
-        if (!lista) return;
-        
-        lista.innerHTML = "";
         eventosMap = {};
-
-        if (snapshot.empty) {
-            lista.innerHTML = "<p style='text-align:center;'>No hay eventos programados.</p>";
-            return;
-        }
-
-        var eventosArr = [];
         snapshot.forEach(function(docSnapshot) {
             var data = docSnapshot.data();
-            var id = docSnapshot.id;
-            eventosMap[id] = data;
-            data.id = id;
-            eventosArr.push(data);
+            data.id = docSnapshot.id;
+            eventosMap[docSnapshot.id] = data;
         });
-
-        eventosArr.sort(function(a, b) {
-            if (!a.fecha) return 1;
-            if (!b.fecha) return -1;
-            return a.fecha.localeCompare(b.fecha);
-        });
-
-        eventosArr.forEach(function(evento) {
-            if (eventoYaPasado(evento)) return;
-
-            var tarjeta = document.createElement("div");
-            tarjeta.className = "tarjeta-evento";
-            var fechaFormateada = formatearFecha(evento.fecha);
-            var nombreDia = obtenerNombreDia(evento.fecha);
-            var spanDia = nombreDia ? ' <span class="tarjeta-dia">(' + nombreDia + ')</span>' : '';
-            var claseTipo = normalizarClaseTipo(evento.tipo);
-
-            var htmlTarjeta = '<img src="sombra-escudo.webp" alt="" aria-hidden="true" class="escudo-marca-agua">' +
-                '<div class="tarjeta-cabecera">' +
-                '<span class="badge ' + claseTipo + '">' + esc(evento.tipo || 'Evento') + '</span>' +
-                '<div class="tarjeta-acciones">' +
-                (evento.hora ? '<span class="pildora-hora">' + ICONOS.reloj + '<span>' + esc(evento.hora) + '</span></span>' : '');
-
-            if (esAdmin) {
-                htmlTarjeta += '<button type="button" class="btn-accion-acto" onclick="cargarEdicionEvento(\'' + evento.id + '\')" title="Editar acto">' + ICONOS.lapiz + '</button>' +
-                               '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarEvento(\'' + evento.id + '\')" title="Eliminar acto">' + ICONOS.cerrar + '</button>';
-            }
-
-            htmlTarjeta += '</div></div>' +
-                '<h3 class="tarjeta-titulo">' + esc(evento.titulo || '') + '</h3>' +
-                '<p class="tarjeta-dato">' + ICONOS.fecha + '<span><strong>Fecha:</strong> ' + fechaFormateada + spanDia + '</span></p>' +
-                '<p class="tarjeta-dato">' + ICONOS.lugar + '<span><strong>Lugar:</strong> ' + esc(evento.lugar || '') + '</span></p>';
-
-            if (evento.detalles) {
-                htmlTarjeta += '<p class="tarjeta-dato">' + ICONOS.nota + '<span>' + esc(evento.detalles) + '</span></p>';
-            }
-
-            tarjeta.innerHTML = htmlTarjeta;
-            lista.appendChild(tarjeta);
-        });
-
-        if (!lista.children.length) {
-            lista.innerHTML = "<p style='text-align:center;'>No hay eventos programados.</p>";
-        }
+        pintarAgenda();
     }, function(err) {
         console.error("Error cargando la agenda:", err);
         var lista = document.getElementById("listaEventos");
         if (lista) lista.innerHTML = "<p style='text-align:center;'>No se ha podido cargar la agenda. Comprueba tu conexión.</p>";
     });
+}
+
+// La agenda enseña los próximos 30 días (o al menos 5 actos); el resto sale con "Ver más"
+var DIAS_VISIBLES = 30;
+var verTodaLaAgenda = false;
+var modoBorrarVarios = false;
+var actosMarcados = {};
+
+function fechaISO(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function pintarAgenda() {
+    var lista = document.getElementById("listaEventos");
+    if (!lista) return;
+    lista.innerHTML = "";
+
+    var eventosArr = Object.keys(eventosMap).map(function(id) { return eventosMap[id]; })
+        .filter(function(evento) { return !eventoYaPasado(evento); });
+
+    eventosArr.sort(function(a, b) {
+        if (!a.fecha) return 1;
+        if (!b.fecha) return -1;
+        return a.fecha.localeCompare(b.fecha) || String(a.hora || '').localeCompare(String(b.hora || ''));
+    });
+
+    // Quita de la selección los actos que ya no están
+    Object.keys(actosMarcados).forEach(function(id) { if (!eventosMap[id]) delete actosMarcados[id]; });
+
+    var limite = new Date();
+    limite.setDate(limite.getDate() + DIAS_VISIBLES);
+    var limiteISO = fechaISO(limite);
+    var visibles = eventosArr.filter(function(evento, i) { return i < 5 || (evento.fecha && evento.fecha <= limiteISO); });
+    var ocultos = eventosArr.length - visibles.length;
+
+    (verTodaLaAgenda ? eventosArr : visibles).forEach(function(evento) {
+        var tarjeta = document.createElement("div");
+        tarjeta.className = "tarjeta-evento";
+        var fechaFormateada = formatearFecha(evento.fecha);
+        var nombreDia = obtenerNombreDia(evento.fecha);
+        var spanDia = nombreDia ? ' <span class="tarjeta-dia">(' + nombreDia + ')</span>' : '';
+        var claseTipo = normalizarClaseTipo(evento.tipo);
+
+        var htmlTarjeta = '<img src="sombra-escudo.webp" alt="" aria-hidden="true" class="escudo-marca-agua">' +
+            '<div class="tarjeta-cabecera">' +
+            '<span class="badge ' + claseTipo + '">' + esc(evento.tipo || 'Evento') + '</span>' +
+            '<div class="tarjeta-acciones">' +
+            (evento.hora ? '<span class="pildora-hora">' + ICONOS.reloj + '<span>' + esc(evento.hora) + '</span></span>' : '');
+
+        if (esAdmin && modoBorrarVarios) {
+            htmlTarjeta += '<input type="checkbox" class="marca-borrar" aria-label="Marcar para borrar"' + (actosMarcados[evento.id] ? ' checked' : '') + '>';
+        } else if (esAdmin) {
+            htmlTarjeta += '<button type="button" class="btn-accion-acto" onclick="cargarEdicionEvento(\'' + evento.id + '\')" title="Editar acto">' + ICONOS.lapiz + '</button>' +
+                           '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarEvento(\'' + evento.id + '\')" title="Eliminar acto">' + ICONOS.cerrar + '</button>';
+        }
+
+        htmlTarjeta += '</div></div>' +
+            '<h3 class="tarjeta-titulo">' + esc(evento.titulo || '') + '</h3>' +
+            '<p class="tarjeta-dato">' + ICONOS.fecha + '<span><strong>Fecha:</strong> ' + fechaFormateada + spanDia + '</span></p>' +
+            '<p class="tarjeta-dato">' + ICONOS.lugar + '<span><strong>Lugar:</strong> ' + esc(evento.lugar || '') + '</span></p>';
+
+        if (evento.detalles) {
+            htmlTarjeta += '<p class="tarjeta-dato">' + ICONOS.nota + '<span>' + esc(evento.detalles) + '</span></p>';
+        }
+
+        tarjeta.innerHTML = htmlTarjeta;
+        if (esAdmin && modoBorrarVarios) {
+            // Se puede tocar cualquier parte de la tarjeta para marcarla
+            tarjeta.classList.add("seleccionable");
+            tarjeta.classList.toggle("marcada", !!actosMarcados[evento.id]);
+            tarjeta.onclick = function() {
+                if (actosMarcados[evento.id]) delete actosMarcados[evento.id];
+                else actosMarcados[evento.id] = true;
+                tarjeta.classList.toggle("marcada", !!actosMarcados[evento.id]);
+                tarjeta.querySelector(".marca-borrar").checked = !!actosMarcados[evento.id];
+                actualizarBarraBorrar();
+            };
+        }
+        lista.appendChild(tarjeta);
+    });
+
+    if (!lista.children.length) {
+        lista.innerHTML = "<p style='text-align:center;'>No hay eventos programados.</p>";
+    }
+
+    if (ocultos > 0) {
+        var btnMas = document.createElement("button");
+        btnMas.type = "button";
+        btnMas.className = "btn-accion-principal btn-ver-mas";
+        btnMas.textContent = verTodaLaAgenda ? "Ver menos" : "Ver más (" + ocultos + ")";
+        btnMas.onclick = function() {
+            verTodaLaAgenda = !verTodaLaAgenda;
+            pintarAgenda();
+        };
+        lista.appendChild(btnMas);
+    }
+    actualizarBarraBorrar();
+}
+
+// ---------- Borrar varios actos a la vez ----------
+function activarBorrarVarios(activar) {
+    modoBorrarVarios = !!activar && esAdmin;
+    actosMarcados = {};
+    pintarAgenda();
+}
+
+function actualizarBarraBorrar() {
+    var activo = esAdmin && modoBorrarVarios;
+    var n = Object.keys(actosMarcados).length;
+    document.getElementById("barraBorrarVarios").style.display = activo ? "flex" : "none";
+    document.getElementById("btnBorrarVarios").style.display = esAdmin && !activo && Object.keys(eventosMap).length ? "inline-block" : "none";
+    var btnBorrar = document.getElementById("btnConfirmarBorrar");
+    btnBorrar.textContent = n ? "Borrar " + n : "Marca los actos";
+    btnBorrar.disabled = !n;
+    var btnFlotante = document.getElementById("btnFlotanteAgregar");
+    if (btnFlotante) btnFlotante.style.display = activo ? "none" : "";
+}
+
+function borrarMarcados() {
+    if (!esAdmin) return;
+    var ids = Object.keys(actosMarcados);
+    if (!ids.length) return;
+    if (!confirm("¿Seguro que quieres borrar " + (ids.length === 1 ? "este acto" : "estos " + ids.length + " actos") + "? No se puede deshacer.")) return;
+
+    var lote = db.batch();
+    ids.slice(0, 400).forEach(function(id) { lote.delete(eventosRef.doc(id)); });
+    lote.commit().then(function() {
+        activarBorrarVarios(false);
+    }).catch(function(error) {
+        alert("Error al borrar: " + error.message);
+    });
+}
+
+// ---------- Repetir un acto ----------
+var MAX_REPETICIONES = 200;
+
+function diasMarcados() {
+    return Array.prototype.map.call(document.querySelectorAll("#diasRepetir input:checked"), function(el) { return +el.value; });
+}
+
+function horaComparable(hora) {
+    var h = /(\d{1,2})(?:\s*[:.]\s*(\d{2}))?/.exec(hora || '');
+    return h ? +h[1] + ':' + (h[2] || '00') : String(hora || '').trim().toLowerCase();
+}
+
+// Fechas que se van a crear, y cuántas se saltan porque ya hay un acto igual ese día y a esa hora
+function calcularRepeticiones() {
+    var desde = document.getElementById("fechaEvento").value;
+    var hasta = document.getElementById("repetirHasta").value;
+    var dias = diasMarcados();
+    var res = { fechas: [], saltadas: 0, error: "" };
+
+    if (!desde) res.error = "Elige arriba la fecha de inicio.";
+    else if (!dias.length) res.error = "Marca al menos un día de la semana.";
+    else if (!hasta) res.error = "Elige hasta qué día se repite.";
+    else if (hasta < desde) res.error = "La fecha final es anterior a la de inicio.";
+    if (res.error) return res;
+
+    var tipo = normalizarClaseTipo(document.getElementById("tipoEvento").value);
+    var hora = horaComparable(document.getElementById("horaEvento").value);
+    var ocupadas = {};
+    Object.keys(eventosMap).forEach(function(id) {
+        var ev = eventosMap[id];
+        if (normalizarClaseTipo(ev.tipo) === tipo && horaComparable(ev.hora) === hora) ocupadas[ev.fecha] = true;
+    });
+
+    var p = desde.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2], 12);
+    for (var iso = fechaISO(d); iso <= hasta; d.setDate(d.getDate() + 1), iso = fechaISO(d)) {
+        if (dias.indexOf(d.getDay()) === -1) continue;
+        if (ocupadas[iso]) { res.saltadas++; continue; }
+        res.fechas.push(iso);
+        if (res.fechas.length > MAX_REPETICIONES) {
+            res.error = "Son demasiados: como máximo " + MAX_REPETICIONES + " de una vez. Elige una fecha final más cercana.";
+            return res;
+        }
+    }
+    if (!res.fechas.length) res.error = res.saltadas ? "Todos esos días ya tienen un acto igual a esa hora." : "No hay ningún día que coincida entre esas fechas.";
+    return res;
+}
+
+function actualizarRepetir() {
+    var activo = document.getElementById("repetirEvento").checked;
+    document.getElementById("opcionesRepetir").style.display = activo ? "block" : "none";
+    var btnGuardar = document.getElementById("btnGuardarEvento");
+    btnGuardar.textContent = "Guardar";
+    if (!activo) return;
+
+    var res = calcularRepeticiones();
+    var resumen = document.getElementById("resumenRepetir");
+    resumen.classList.toggle("con-error", !!res.error);
+    if (res.error) {
+        resumen.textContent = res.error;
+        return;
+    }
+    var n = res.fechas.length;
+    resumen.textContent = (n === 1 ? "Se creará 1 acto" : "Se crearán " + n + " actos") +
+        ", del " + formatearFecha(res.fechas[0]) + " al " + formatearFecha(res.fechas[n - 1]) + "." +
+        (res.saltadas ? " Se salta" + (res.saltadas === 1 ? " 1 día que ya lo tiene." : "n " + res.saltadas + " días que ya lo tienen.") : "");
+    btnGuardar.textContent = n === 1 ? "Crear 1 acto" : "Crear " + n + " actos";
+}
+
+function alternarRepetir() {
+    // Al activarlo, marca el día de la semana de la fecha elegida
+    var fecha = document.getElementById("fechaEvento").value;
+    if (document.getElementById("repetirEvento").checked && fecha && !diasMarcados().length) {
+        var p = fecha.split('-');
+        document.querySelector('#diasRepetir input[value="' + new Date(+p[0], +p[1] - 1, +p[2]).getDay() + '"]').checked = true;
+    }
+    actualizarRepetir();
+}
+
+function prepararRepetir(visible) {
+    document.getElementById("repetirEvento").checked = false;
+    document.getElementById("bloqueRepetir").style.display = visible ? "block" : "none";
+    actualizarRepetir();
 }
 
 escucharEventos();
@@ -641,6 +804,8 @@ function cargarEdicionEvento(id) {
     if (!evento) return;
 
     idEventoEditando = id;
+    document.getElementById("formEvento").reset();
+    prepararRepetir(false);
     document.getElementById("tituloPanelAdmin").innerText = "Editar Acto";
     document.getElementById("tituloEvento").value = evento.titulo || "";
     document.getElementById("tipoEvento").value = evento.tipo || "Ensayo";
@@ -669,22 +834,36 @@ function guardarEvento(e) {
         detalles: document.getElementById("detallesEvento").value
     };
 
+    var guardado;
     if (idEventoEditando) {
-        eventosRef.doc(idEventoEditando).update(datosEvento)
-            .then(function() {
-                idEventoEditando = null;
-                document.getElementById("formEvento").reset();
-                cerrarModal('panelAdmin');
-            })
-            .catch(function(error) { alert("Error: " + error.message); });
+        guardado = eventosRef.doc(idEventoEditando).update(datosEvento);
+    } else if (document.getElementById("repetirEvento").checked) {
+        var repeticiones = calcularRepeticiones();
+        if (repeticiones.error) {
+            alert(repeticiones.error);
+            return;
+        }
+        var lote = db.batch();
+        repeticiones.fechas.forEach(function(fecha) {
+            lote.set(eventosRef.doc(), Object.assign({}, datosEvento, { fecha: fecha }));
+        });
+        guardado = lote.commit();
     } else {
-        eventosRef.add(datosEvento)
-            .then(function() {
-                document.getElementById("formEvento").reset();
-                cerrarModal('panelAdmin');
-            })
-            .catch(function(error) { alert("Error: " + error.message); });
+        guardado = eventosRef.add(datosEvento);
     }
+
+    // Evita que se guarde dos veces si se pulsa rápido
+    var btnGuardar = document.getElementById("btnGuardarEvento");
+    btnGuardar.disabled = true;
+    guardado.then(function() {
+        idEventoEditando = null;
+        document.getElementById("formEvento").reset();
+        cerrarModal('panelAdmin');
+    }).catch(function(error) {
+        alert("Error: " + error.message);
+    }).then(function() {
+        btnGuardar.disabled = false;
+    });
 }
 
 function borrarEvento(id) {

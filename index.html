@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=445">
+    <link rel="stylesheet" href="style.css?v=446">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -65,10 +65,18 @@
             </button>
         </div>
 
+        <button type="button" id="btnBorrarVarios" class="btn-borrar-varios" style="display: none;" onclick="activarBorrarVarios(true)">🗑️ Borrar varios</button>
+
         <div id="listaEventos">
             <!-- Los eventos se cargarán dinámicamente desde Firebase -->
         </div>
     </main>
+
+    <!-- Barra para borrar varios actos (solo Admin) -->
+    <div id="barraBorrarVarios" class="barra-borrar-varios" style="display: none;">
+        <button type="button" class="btn-secundario" onclick="activarBorrarVarios(false)">Cancelar</button>
+        <button type="button" id="btnConfirmarBorrar" class="btn-principal" onclick="borrarMarcados()">Borrar</button>
+    </div>
 
     <!-- Pie de página -->
     <footer class="footer">
@@ -328,7 +336,7 @@
                 <span class="btn-cerrar" onclick="cerrarModal('panelAdmin')">&times;</span>
             </div>
 
-            <form id="formEvento" onsubmit="guardarEvento(event)">
+            <form id="formEvento" onsubmit="guardarEvento(event)" oninput="actualizarRepetir()">
                 <div class="form-group">
                     <label>Nombre del Acto / Ensayo</label>
                     <input type="text" id="tituloEvento" placeholder="Ej. Ensayo General" required>
@@ -370,9 +378,32 @@
                     <textarea id="detallesEvento" rows="3" placeholder="Ej. Traje de gala..."></textarea>
                 </div>
 
+                <!-- Repetir (solo al añadir) -->
+                <div id="bloqueRepetir" class="bloque-repetir">
+                    <label class="repetir-activar">
+                        <input type="checkbox" id="repetirEvento" onchange="alternarRepetir()">
+                        <span>Repetir este acto</span>
+                    </label>
+                    <div id="opcionesRepetir" style="display: none;">
+                        <span class="repetir-etiqueta">Días</span>
+                        <div id="diasRepetir" class="dias-repetir">
+                            <label title="Lunes"><input type="checkbox" value="1" aria-label="Lunes"><span>L</span></label>
+                            <label title="Martes"><input type="checkbox" value="2" aria-label="Martes"><span>M</span></label>
+                            <label title="Miércoles"><input type="checkbox" value="3" aria-label="Miércoles"><span>X</span></label>
+                            <label title="Jueves"><input type="checkbox" value="4" aria-label="Jueves"><span>J</span></label>
+                            <label title="Viernes"><input type="checkbox" value="5" aria-label="Viernes"><span>V</span></label>
+                            <label title="Sábado"><input type="checkbox" value="6" aria-label="Sábado"><span>S</span></label>
+                            <label title="Domingo"><input type="checkbox" value="0" aria-label="Domingo"><span>D</span></label>
+                        </div>
+                        <label class="repetir-etiqueta" for="repetirHasta">Hasta el día</label>
+                        <input type="date" id="repetirHasta">
+                        <p id="resumenRepetir" class="resumen-repetir" role="status"></p>
+                    </div>
+                </div>
+
                 <div class="modal-botones">
                     <button type="button" class="btn-secundario" onclick="cerrarModal('panelAdmin')">Cancelar</button>
-                    <button type="submit" class="btn-principal">Guardar</button>
+                    <button type="submit" id="btnGuardarEvento" class="btn-principal">Guardar</button>
                 </div>
             </form>
         </div>
@@ -448,6 +479,6 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=445"></script>
+    <script src="app.js?v=446"></script>
 </body>
 </html>
