@@ -164,6 +164,7 @@ function cerrarModal(idModal) {
     var hayPantallaCompleta =
         document.getElementById('modalAsistencia').style.display === 'block' ||
         document.getElementById('modalProximamente').style.display === 'block' ||
+        document.getElementById('modalPicar').style.display === 'block' ||
         document.getElementById('modalContratosSS2027').style.display === 'block';
 
     if (!hayPantallaCompleta && document.querySelectorAll('.modal[style*="flex"]').length === 0) {
@@ -283,6 +284,7 @@ auth.onAuthStateChanged(function(usuario) {
 
     actualizarVisibilidadAdmin();
     escucharEventos();
+    picarAlCambiarSesion();
     if (document.getElementById("modalAsistencia").style.display === "block") {
         cargarComponentesYAsistencia();
     }
@@ -573,6 +575,7 @@ function escucharEventos() {
             eventosMap[docSnapshot.id] = data;
         });
         pintarAgenda();
+        picarAlCargarAgenda();
     }, function(err) {
         console.error("Error cargando la agenda:", err);
         var lista = document.getElementById("listaEventos");
@@ -897,6 +900,7 @@ function abrirPanelAsistencia() {
     }
     
     cargarComponentesYAsistencia();
+    picarSincronizar();
 }
 
 function verificarActoEnFecha(fechaSeleccionada) {

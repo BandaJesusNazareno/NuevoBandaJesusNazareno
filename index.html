@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=447">
+    <link rel="stylesheet" href="style.css?v=448">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -41,6 +41,7 @@
     <!-- Barra de Botones de Gestión (Sin el botón de notificaciones) -->
     <div class="barra-botones-superior">
         <button class="btn-accion-principal" onclick="abrirPanelAsistencia()">📅 Asistencia</button>
+        <button id="btnPicar" class="btn-accion-principal" style="display: none;" onclick="abrirPicar()">📲 Picar</button>
         <button class="btn-accion-principal" onclick="pedirClave()">⚙️ Admin</button>
     </div>
 
@@ -475,10 +476,22 @@
         </div>
     </div>
 
+    <!-- Pantalla Completa: Picar la asistencia con el QR -->
+    <div id="modalPicar" class="pantalla-completa" style="display: none;">
+        <div class="pantalla-completa-inner">
+            <div class="pantalla-completa-header">
+                <h3 id="tituloPicar">Picar asistencia</h3>
+                <button type="button" class="btn-accion-principal" onclick="cerrarPicar()">⬅ Volver</button>
+            </div>
+            <div id="contenidoPicar"></div>
+        </div>
+    </div>
+
     <!-- Mensaje flotante temporal (Toast) para Músico de Honor -->
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=447"></script>
+    <script src="app.js?v=448"></script>
+    <script src="picar.js?v=448"></script>
 </body>
 </html>
