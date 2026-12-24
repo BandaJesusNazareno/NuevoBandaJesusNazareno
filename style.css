@@ -934,6 +934,15 @@ body {
 
 .porcentaje.bajo { border-color: #ef4444; color: #fca5a5; }
 
+/* Pantallas completas: se desliza la página entera (ver pantallas.js) */
+body.con-pantalla { overflow: visible !important; overscroll-behavior-y: none; }
+
+html:has(body.con-pantalla) { overscroll-behavior-y: none; }
+
+body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(#toastHonor) { display: none !important; }
+
+.pantalla-completa.pantalla-activa { position: relative; height: auto; min-height: calc(100vh + 3px); overflow: visible; }
+
 /* Faltas de un músico */
 .nombre-musico { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(237, 187, 79, 0.6); text-underline-offset: 4px; }
 

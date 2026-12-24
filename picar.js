@@ -547,6 +547,7 @@ var picarListo = { agenda: false, ajustes: false };
 
 function picarAlCargarAgenda() {
     picarListo.agenda = true;
+    if (!picarCodigoEnlace) recuperarPantalla();
     picarAbrirEnlace();
     picarSincronizar();
 }
