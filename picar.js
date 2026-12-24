@@ -1,8 +1,8 @@
 // =========================================================
-// PICAR: los músicos apuntan su asistencia escaneando el QR del local
+// PICAR: los músicos apuntan su asistencia escaneando el QR de la banda
 // =========================================================
 // - El código del QR NO está aquí: se guarda en Firebase y solo lo lee el administrador.
-// - Solo se pica en los ensayos de hoy, desde 45 min antes hasta 1 h después de empezar.
+// - Vale para cualquier acto de hoy (ensayos, pasacalles, procesiones...), desde 45 min antes hasta 1 h después de empezar.
 // - La app del administrador pasa los fichajes a la asistencia y pone "No" al resto.
 var PICAR_ANTES = 45 * 60000;
 var PICAR_DESPUES = 60 * 60000;
@@ -26,9 +26,9 @@ function picarInicio(evento) {
     return new Date(+f[1], +f[2] - 1, +f[3], +h[1], +h[2]);
 }
 
-function picarEnsayos() {
+function picarActos() {
     return Object.keys(eventosMap).map(function(id) { return eventosMap[id]; }).filter(function(ev) {
-        return normalizarClaseTipo(ev.tipo) === 'ensayo' && picarInicio(ev);
+        return !!picarInicio(ev);
     }).sort(function(a, b) { return picarInicio(a) - picarInicio(b); });
 }
 
@@ -87,9 +87,9 @@ function picarMovil() {
     try { return JSON.parse(localStorage.getItem('bandaPicar')) || null; } catch (err) { return null; }
 }
 
-function picarEnsayoAbierto() {
+function picarActoAbierto() {
     var ahora = Date.now();
-    return picarEnsayos().filter(function(ev) { return ev.fecha === fechaHoyLocal() && picarEnHora(ev, ahora); })[0] || null;
+    return picarActos().filter(function(ev) { return ev.fecha === fechaHoyLocal() && picarEnHora(ev, ahora); })[0] || null;
 }
 
 // Devuelve true si se puede picar ahora; si no, explica por qué
@@ -103,21 +103,21 @@ function picarComprobar() {
         picarMensaje('✅', 'Hola, ' + yo.nombre, 'Ya has picado hoy a las ' + yo.hora + '.');
         return false;
     }
-    if (picarEnsayoAbierto()) return true;
+    if (picarActoAbierto()) return true;
 
     var ahora = Date.now();
-    var prox = picarEnsayos().filter(function(ev) { return picarInicio(ev).getTime() - PICAR_ANTES > ahora; })[0];
+    var prox = picarActos().filter(function(ev) { return picarInicio(ev).getTime() - PICAR_ANTES > ahora; })[0];
     picarMensaje('🕘', 'Ahora no se puede picar', prox ?
-        'El próximo ensayo es el ' + obtenerNombreDia(prox.fecha) + ' ' + formatearFecha(prox.fecha) + '. Podrás picar de ' +
+        'Lo próximo es «' + (prox.titulo || prox.tipo) + '», el ' + obtenerNombreDia(prox.fecha) + ' ' + formatearFecha(prox.fecha) + '. Podrás picar de ' +
         picarHora(new Date(picarInicio(prox).getTime() - PICAR_ANTES)) + ' a ' + picarHora(new Date(picarInicio(prox).getTime() + PICAR_DESPUES)) + '.' :
-        'No hay ningún ensayo próximo en la agenda.');
+        'No hay ningún acto próximo en la agenda.');
     return false;
 }
 
 function picarEmpezar() {
     if (!picarComprobar()) return;
     var yo = picarMovil();
-    picarPintar('<p class="picar-ayuda">' + (yo ? 'Hola, <strong>' + esc(yo.nombre) + '</strong>. ' : '') + 'Apunta con la cámara al QR del local.</p>' +
+    picarPintar('<p class="picar-ayuda">' + (yo ? 'Hola, <strong>' + esc(yo.nombre) + '</strong>. ' : '') + 'Apunta con la cámara al QR de la banda.</p>' +
         '<div class="picar-visor"><video id="videoPicar" playsinline muted></video><span class="picar-marco"></span></div>' +
         '<p id="avisoCamara" class="picar-ayuda"></p>');
 
@@ -255,22 +255,22 @@ function picarVincular(musico) {
 
 function picarFichar() {
     var yo = picarMovil();
-    var ensayo = picarEnsayoAbierto();
-    if (!yo || !ensayo) return picarComprobar();
+    var acto = picarActoAbierto();
+    if (!yo || !acto) return picarComprobar();
     picarMensaje('⏳', 'Un momento', 'Apuntando tu asistencia…');
 
-    picarCrear(db.collection('fichajes').doc(ensayo.fecha + '_' + yo.id), {
-        fecha: ensayo.fecha,
+    picarCrear(db.collection('fichajes').doc(acto.fecha + '_' + yo.id), {
+        fecha: acto.fecha,
         musico: yo.id,
-        evento: ensayo.id,
+        evento: acto.id,
         movil: yo.movil,
         codigo: picarCodigoLeido,
         hora: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function() {
-        yo.ultimo = ensayo.fecha;
+        yo.ultimo = acto.fecha;
         yo.hora = picarHora(new Date());
         localStorage.setItem('bandaPicar', JSON.stringify(yo));
-        picarMensaje('✅', 'Hola, ' + yo.nombre, 'Asistencia apuntada a las ' + yo.hora + '. ¡Buen ensayo!');
+        picarMensaje('✅', 'Hola, ' + yo.nombre, 'Asistencia apuntada a las ' + yo.hora + '. ¡A disfrutar!');
     }).catch(function(err) {
         if (err.code !== 'permission-denied') return picarError(err);
         picarMensaje('⚠️', 'No se ha podido picar', 'Puede que ya hayas picado hoy, que el QR sea antiguo o que el administrador haya desvinculado este móvil. Si no lo sabes, díselo a él.',
@@ -301,14 +301,15 @@ function picarPintarAdmin() {
         var activo = !!(picarAjustes && picarAjustes.activo);
 
         picarPintar(
-            '<div class="picar-caja"><h3>1. Cartel con el QR</h3><p>Descárgalo, imprímelo y cuélgalo en el local.</p>' + picarBoton('⬇️ Descargar cartel', 'picarDescargarCartel()') + '</div>' +
+            '<div class="picar-caja"><h3>1. El QR</h3><p>De bolsillo, tamaño tarjeta, para llevarlo a todos los actos. Imprímelo en A4 al 100 % y recórtalo: salen 4 iguales.</p>' + picarBoton('⬇️ QR de bolsillo', 'picarDescargar(true)') +
+                picarBoton('Cartel grande para el local', 'picarDescargar(false)', 'btn-secundario') + '</div>' +
             '<div class="picar-caja"><h3>2. ' + (activo ? 'Está activado ✅' : 'Está apagado') + '</h3><p>' + (activo ?
-                'Los músicos ven el botón Picar. Una hora después de empezar cada ensayo, quien no haya picado se queda con «No».' :
-                'Actívalo cuando el cartel esté colgado. Mientras esté apagado no se pone ningún «No» automático.') + '</p>' +
+                'Los músicos ven el botón Picar. Una hora después de empezar cada acto, quien no haya picado se queda con «No».' :
+                'Actívalo cuando tengas el QR impreso. Mientras esté apagado no se pone ningún «No» automático.') + '</p>' +
                 picarBoton(activo ? 'Apagar' : 'Activar', 'picarCambiarActivo(' + !activo + ')', activo ? 'btn-secundario' : '') + '</div>' +
             '<div class="picar-caja"><h3>3. Móviles unidos (' + conMovil.length + ' de ' + musicos.length + ')</h3><p>Si alguien cambia de móvil o se equivoca de nombre, desvincúlalo.</p><div id="listaVinculos"></div></div>' +
             (activo ? '<div class="picar-caja"><h3>¿Tú también tocas?</h3>' + picarBoton('📲 Picar yo', 'picarEmpezar()') + '</div>' : '') +
-            '<div class="picar-caja"><h3>¿Se ha compartido el QR?</h3><p>Crea uno nuevo. El cartel anterior dejará de funcionar y tendrás que imprimir otro.</p>' + picarBoton('Crear QR nuevo', 'picarNuevoCodigo()', 'btn-secundario') + '</div>'
+            '<div class="picar-caja"><h3>¿Se ha compartido el QR?</h3><p>Crea uno nuevo. El anterior dejará de funcionar y tendrás que imprimirlo otra vez.</p>' + picarBoton('Crear QR nuevo', 'picarNuevoCodigo()', 'btn-secundario') + '</div>'
         );
         var lista = picarEl('listaVinculos');
         conMovil.forEach(function(m) {
@@ -348,8 +349,8 @@ function picarAsegurarCodigo() {
 
 function picarCambiarActivo(activar) {
     var hoy = fechaHoyLocal();
-    // Los "No" automáticos empiezan en el primer ensayo que todavía no haya comenzado
-    var empezado = picarEnsayos().some(function(ev) { return ev.fecha === hoy && picarInicio(ev) <= new Date(); });
+    // Los "No" automáticos empiezan en el primer acto que todavía no haya comenzado
+    var empezado = picarActos().some(function(ev) { return ev.fecha === hoy && picarInicio(ev) <= new Date(); });
     var manana = new Date();
     manana.setDate(manana.getDate() + 1);
     picarAsegurarCodigo().then(function() {
@@ -360,14 +361,14 @@ function picarCambiarActivo(activar) {
 }
 
 function picarNuevoCodigo() {
-    if (!confirm('¿Crear un QR nuevo? El cartel que tengas colgado dejará de funcionar.')) return;
+    if (!confirm('¿Crear un QR nuevo? El que tengas impreso dejará de funcionar.')) return;
     picarGuardarAjustes({ codigo: picarAleatorio(16) }).then(function() {
-        alert('QR nuevo creado. Descarga e imprime el cartel otra vez.');
+        alert('QR nuevo creado. Descárgalo e imprímelo otra vez.');
         picarPintarAdmin();
     }).catch(picarErrorAdmin);
 }
 
-function picarDibujarCartel(codigo) {
+function picarDibujar(codigo, bolsillo) {
     var escudo = new Image();
     escudo.src = 'escudo.png';
     return Promise.all([
@@ -377,6 +378,7 @@ function picarDibujarCartel(codigo) {
         var qr = qrcode(0, 'M');
         qr.addData(location.origin + location.pathname + '?picar=' + codigo);
         qr.make();
+        if (bolsillo) return picarDibujarBolsillo(qr, escudo);
         var c = document.createElement('canvas');
         c.width = 1240; c.height = 1754; // A4
         var x = c.getContext('2d');
@@ -401,12 +403,58 @@ function picarDibujarCartel(codigo) {
     });
 }
 
-function picarDescargarCartel() {
-    picarAsegurarCodigo().then(function(a) { return picarDibujarCartel(a.codigo); }).then(function(c) {
+// Hoja A4 a 300 puntos por pulgada con 4 tarjetas de 85,6 x 54 mm (como una tarjeta de crédito)
+function picarDibujarBolsillo(qr, escudo) {
+    var mm = 300 / 25.4;
+    var c = document.createElement('canvas');
+    c.width = 2480; c.height = 3508;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, c.width, c.height);
+    var an = Math.round(85.6 * mm), al = Math.round(54 * mm), n = qr.getModuleCount();
+    var modulo = Math.floor(45 * mm / n), lado = modulo * n;
+
+    [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function(p) {
+        var x0 = Math.round(15 * mm) + p[0] * (an + Math.round(8 * mm)), y0 = Math.round(20 * mm) + p[1] * (al + Math.round(8 * mm));
+        x.strokeStyle = '#999'; x.lineWidth = 2; x.setLineDash([14, 10]);
+        x.strokeRect(x0, y0, an, al); // línea de corte
+        x.setLineDash([]);
+
+        // QR a la izquierda, con su margen blanco
+        var qx = x0 + Math.round(4.5 * mm), qy = y0 + Math.round((al - lado) / 2);
+        x.fillStyle = '#000';
+        for (var f = 0; f < n; f++) for (var k = 0; k < n; k++) if (qr.isDark(f, k)) x.fillRect(qx + k * modulo, qy + f * modulo, modulo, modulo);
+
+        // Escudo y texto a la derecha
+        var tx = qx + lado + Math.round(4.5 * mm), ta = x0 + an - tx, cx = tx + ta / 2;
+        x.fillStyle = '#6b0c19';
+        x.fillRect(tx, y0 + 1, ta - 1, al - 2);
+        var ea = Math.round(19 * mm), eh = ea * escudo.height / escudo.width;
+        x.drawImage(escudo, cx - ea / 2, y0 + Math.round(3.5 * mm), ea, eh);
+        x.textAlign = 'center';
+        function t(texto, y, tam, color, peso) {
+            x.fillStyle = color;
+            x.font = peso + ' ' + Math.round(tam * mm) + 'px "Source Serif 4", Georgia, serif';
+            x.fillText(texto, cx, y0 + Math.round(y * mm), ta - 2 * mm);
+        }
+        t('BANDA JESÚS', 30, 3.5, '#ffd876', 700);
+        t('NAZARENO', 34, 3.5, '#ffd876', 700);
+        t('Pica aquí', 41, 4.4, '#fff', 700);
+        t('tu asistencia', 45.5, 4, '#fff', 700);
+    });
+    x.textAlign = 'left';
+    x.fillStyle = '#555';
+    x.font = '400 40px "Source Serif 4", Georgia, serif';
+    x.fillText('Imprime esta hoja en A4 al 100 % (tamaño real) y recorta por la línea de puntos.', Math.round(15 * mm), Math.round(14 * mm));
+    return c;
+}
+
+function picarDescargar(bolsillo) {
+    picarAsegurarCodigo().then(function(a) { return picarDibujar(a.codigo, bolsillo); }).then(function(c) {
         c.toBlob(function(blob) {
             var a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'Cartel QR asistencia.png';
+            a.download = bolsillo ? 'QR de bolsillo.png' : 'Cartel QR asistencia.png';
             a.click();
             setTimeout(function() { URL.revokeObjectURL(a.href); }, 60000);
         }, 'image/png');
@@ -424,7 +472,7 @@ function picarSincronizar() {
         minimo.setDate(minimo.getDate() - PICAR_DIAS_ATRAS);
         var desde = aj.desde > picarFecha(minimo) ? aj.desde : picarFecha(minimo);
         var porDia = {};
-        picarEnsayos().forEach(function(ev) {
+        picarActos().forEach(function(ev) {
             if (ev.fecha >= desde && ev.fecha <= hoy && picarInicio(ev).getTime() - PICAR_ANTES <= ahora) (porDia[ev.fecha] = porDia[ev.fecha] || []).push(ev);
         });
         var dias = Object.keys(porDia);
@@ -444,7 +492,7 @@ function picarSincronizar() {
     });
 }
 
-function picarSincronizarDia(dia, ensayos, musicos) {
+function picarSincronizarDia(dia, actos, musicos) {
     var ref = db.collection('asistencias').doc(dia);
     return ref.get().then(function(doc) {
         var datos = doc.exists ? doc.data() : {};
@@ -456,14 +504,14 @@ function picarSincronizarDia(dia, ensayos, musicos) {
                 if (!musicos[f.musico] || !f.hora) return;
                 // La hora la pone Firebase, no el móvil: no vale cambiar el reloj
                 var ms = f.hora.toMillis();
-                if (!ensayos.some(function(ev) { return picarEnHora(ev, ms, 5 * 60000); })) return;
+                if (!actos.some(function(ev) { return picarEnHora(ev, ms, 5 * 60000); })) return;
                 picados++;
                 if (!registros[f.musico]) nuevos[f.musico] = 'asiste';
             });
 
-            var terminado = ensayos.every(function(ev) { return Date.now() > picarInicio(ev).getTime() + PICAR_DESPUES + 5 * 60000; });
+            var terminado = actos.every(function(ev) { return Date.now() > picarInicio(ev).getTime() + PICAR_DESPUES + 5 * 60000; });
             var haIdoAlguien = picados > 0 || Object.keys(registros).some(function(id) { return registros[id] === 'asiste'; });
-            // Si no ha ido nadie, se entiende que ese ensayo no se hizo
+            // Si no ha ido nadie, se entiende que ese acto no se hizo
             var cerrar = terminado && haIdoAlguien;
             if (cerrar) {
                 Object.keys(musicos).forEach(function(id) {
@@ -522,7 +570,7 @@ db.collection('ajustes').doc('publico').onSnapshot(function(doc) {
 
 setInterval(function() {
     var hoy = fechaHoyLocal();
-    if (esAdmin && !document.hidden && picarEnsayos().some(function(ev) { return ev.fecha === hoy; })) picarSincronizar();
+    if (esAdmin && !document.hidden && picarActos().some(function(ev) { return ev.fecha === hoy; })) picarSincronizar();
 }, 60000);
 document.addEventListener('visibilitychange', function() {
     if (document.hidden) { if (picarCamara) cerrarPicar(); }
