@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=449">
+    <link rel="stylesheet" href="style.css?v=450">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -487,11 +487,22 @@
         </div>
     </div>
 
+    <!-- Pantalla Completa: faltas de un músico (solo Admin) -->
+    <div id="modalHistorial" class="pantalla-completa pantalla-completa-top" style="display: none;">
+        <div class="pantalla-completa-inner">
+            <div class="pantalla-completa-header">
+                <h3>Faltas y asistencias</h3>
+                <button type="button" class="btn-accion-principal" onclick="cerrarHistorial()">⬅ Volver</button>
+            </div>
+            <div id="contenidoHistorial"></div>
+        </div>
+    </div>
+
     <!-- Mensaje flotante temporal (Toast) para Músico de Honor -->
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=449"></script>
-    <script src="picar.js?v=449"></script>
+    <script src="app.js?v=450"></script>
+    <script src="picar.js?v=450"></script>
 </body>
 </html>

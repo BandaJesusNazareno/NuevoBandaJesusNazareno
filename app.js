@@ -279,6 +279,7 @@ auth.onAuthStateChanged(function(usuario) {
         document.getElementById("listaContratosSS2027").innerHTML = "";
         document.getElementById("listaProximosActos").innerHTML = "";
         cerrarContratosSS2027();
+        cerrarHistorial();
         if (document.getElementById("modalProximamente").style.display === "block") cerrarModalProximamente();
     }
 
@@ -1001,6 +1002,73 @@ function etiquetaPorcentaje(statsPorTipo) {
     return '<span class="porcentaje ' + nivel + '" title="Ha asistido a ' + si + ' de ' + total + '">' + pct + ' %</span>';
 }
 
+// ---------- Historial de un músico (solo Admin) ----------
+var asistenciasPorFecha = {};
+var musicosMap = {};
+var historialMusico = null;
+
+function abrirHistorial(idMusico) {
+    if (!esAdmin || !musicosMap[idMusico]) return;
+    historialMusico = idMusico;
+    pintarHistorial('no');
+    var modal = document.getElementById("modalHistorial");
+    modal.style.display = "block";
+    modal.scrollTop = 0;
+}
+
+function cerrarHistorial() {
+    historialMusico = null;
+    document.getElementById("modalHistorial").style.display = "none";
+    document.getElementById("contenidoHistorial").innerHTML = "";
+}
+
+function pintarHistorial(estado) {
+    if (!esAdmin || !historialMusico) return;
+    var actosPorFecha = {};
+    Object.keys(eventosMap).forEach(function(id) {
+        var ev = eventosMap[id];
+        (actosPorFecha[ev.fecha] = actosPorFecha[ev.fecha] || []).push(ev);
+    });
+
+    var dias = { asiste: [], no: [] };
+    var porTipo = {};
+    Object.keys(asistenciasPorFecha).sort().reverse().forEach(function(fecha) {
+        var marca = asistenciasPorFecha[fecha][historialMusico];
+        if (!dias[marca]) return;
+        var actos = actosPorFecha[fecha] || [];
+        // Mismo criterio que el recuento: sin acto en la agenda cuenta como ensayo
+        var tipo = actos.length ? (actos[actos.length - 1].tipo || 'Ensayo') : 'Ensayo';
+        var clave = normalizarClaseTipo(tipo);
+        porTipo[clave] = porTipo[clave] || { nombre: tipo, asiste: 0, no: 0 };
+        porTipo[clave][marca]++;
+        dias[marca].push({ fecha: fecha, tipo: tipo, clave: clave, actos: actos });
+    });
+
+    var html = '<h3 class="historial-nombre">' + esc(musicosMap[historialMusico].nombre) + ' ' + etiquetaPorcentaje(porTipo) + '</h3>';
+
+    html += '<div class="historial-resumen">' + Object.keys(porTipo).map(function(clave) {
+        var t = porTipo[clave], total = t.asiste + t.no;
+        return '<div><span class="badge ' + clave + '">' + esc(t.nombre) + '</span><span>' +
+            (t.no ? '<strong>' + t.no + (t.no === 1 ? ' falta' : ' faltas') + '</strong> de ' + total : 'Sin faltas (' + total + ')') + '</span></div>';
+    }).join('') + '</div>';
+
+    html += '<div class="historial-pestanas">' +
+        '<button type="button" class="' + (estado === 'no' ? 'activa' : '') + '" onclick="pintarHistorial(\'no\')">Ha faltado (' + dias.no.length + ')</button>' +
+        '<button type="button" class="' + (estado === 'asiste' ? 'activa' : '') + '" onclick="pintarHistorial(\'asiste\')">Ha venido (' + dias.asiste.length + ')</button></div>';
+
+    if (!dias[estado].length) {
+        html += '<p class="historial-vacio">' + (estado === 'no' ? '👏 No tiene ninguna falta.' : 'Todavía no ha venido a ningún acto.') + '</p>';
+    }
+    html += dias[estado].map(function(d) {
+        var titulos = d.actos.map(function(ev) { return esc(ev.titulo || ev.tipo) + (ev.lugar ? ' <small>· ' + esc(ev.lugar) + '</small>' : ''); }).join('<br>');
+        return '<div class="historial-dia ' + (estado === 'no' ? 'falta' : 'vino') + '">' +
+            '<div class="historial-fecha"><strong>' + formatearFecha(d.fecha) + '</strong><span>' + obtenerNombreDia(d.fecha) + '</span></div>' +
+            '<div class="historial-acto"><span class="badge ' + d.clave + '">' + esc(d.tipo) + '</span><div>' + (titulos || '<small>Este acto ya no está en la agenda</small>') + '</div></div></div>';
+    }).join('');
+
+    document.getElementById("contenidoHistorial").innerHTML = html;
+}
+
 var numCargaAsistencia = 0;
 
 function cargarComponentesYAsistencia() {
@@ -1024,7 +1092,9 @@ function cargarComponentesYAsistencia() {
     db.collection("asistencias").get().then(function(snapshotAsistencias) {
         var conteoPorTipo = {}; 
 
+        asistenciasPorFecha = {};
         snapshotAsistencias.forEach(function(docAsis) {
+            asistenciasPorFecha[docAsis.id] = docAsis.data().registros || {};
             var fechaAsis = docAsis.id;
             var tipoDeEseDia = tiposPorFecha[fechaAsis] || 'ensayo';
             
@@ -1050,6 +1120,7 @@ function cargarComponentesYAsistencia() {
             querySnapshot.forEach(function(resDoc) {
                 var data = resDoc.data();
                 data.id = resDoc.id;
+                musicosMap[data.id] = data;
                 componentesArr.push(data);
             });
 
@@ -1113,12 +1184,13 @@ function cargarComponentesYAsistencia() {
 
                     var esHonor = comp.esHonor === true;
                     var estiloNombre = esHonor ? 'color: #D4AF37; font-weight: 600;' : 'color: #fff; font-weight: 500;';
-                    var iconoHonor = esHonor ? ' <span class="estrella-nombre" onclick="mostrarToastHonor(\'' + esc(String(comp.nombre || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\')" title="Pulsa para ver reconocimiento">⭐</span>' : '';
+                    var iconoHonor = esHonor ? ' <span class="estrella-nombre" onclick="event.stopPropagation(); mostrarToastHonor(\'' + esc(String(comp.nombre || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\')" title="Pulsa para ver reconocimiento">⭐</span>' : '';
 
                     var htmlItem = '<div class="item-componente" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">' +
                         '<div style="display: flex; flex-direction: column; gap: 6px; flex: 1; padding-right: 8px;">' +
                             '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">' +
-                                '<span style="' + estiloNombre + ' font-size: 0.95rem;">' + esc(comp.nombre) + iconoHonor + '</span>' +
+                                '<span' + (esAdmin ? ' class="nombre-musico" role="button" tabindex="0" title="Ver sus faltas" onclick="abrirHistorial(\'' + idComp + '\')" onkeydown="if (event.key === \'Enter\') this.click()"' : '') +
+                                ' style="' + estiloNombre + ' font-size: 0.95rem;">' + esc(comp.nombre) + iconoHonor + '</span>' +
                             '</div>' +
                             '<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px;">' + etiquetaPorcentaje(tiposDelMusico) + badgesHTML + '</div>' +
                         '</div>' +
