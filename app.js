@@ -1117,7 +1117,11 @@ if (messaging && 'serviceWorker' in navigator && 'PushManager' in window) {
 
 function solicitarPermisoNotificaciones() {
     if (!messaging || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-        alert('Este navegador no admite avisos. En iPhone, abre la página en Safari, pulsa Compartir y "Añadir a pantalla de inicio", y activa los avisos desde ese icono.');
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+            alert('Para recibir avisos en iPhone: abre esta página en Safari, pulsa Compartir y "Añadir a pantalla de inicio". Después entra desde ese icono y pulsa la campana.');
+        } else {
+            alert('Desde aquí no se pueden activar los avisos. Abre esta dirección en Google Chrome y pulsa allí la campana:\n\n' + location.origin + location.pathname);
+        }
         return;
     }
 
