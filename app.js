@@ -309,6 +309,7 @@ function cargarContratosSS2027() {
             var card = document.createElement("div");
             card.className = "tarjeta-evento";
             card.innerHTML =
+                '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
                     '<span class="badge jornada-ss">' + (c.jornada || 'Semana Santa') + '</span>' +
                     '<div style="display: flex; align-items: center; gap: 8px;">' +
@@ -434,6 +435,7 @@ function cargarProximosActos() {
             var card = document.createElement("div");
             card.className = "tarjeta-evento";
             card.innerHTML =
+                '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
                     '<span class="badge ' + claseTipo + '">' + (act.tipo || 'Acto') + '</span>' +
                     '<div style="display: flex; align-items: center; gap: 8px;">' +
@@ -500,7 +502,8 @@ function escucharEventos() {
             var spanDia = nombreDia ? ' <span style="color: #D4AF37; font-weight: 600; text-transform: capitalize;">(' + nombreDia + ')</span>' : '';
             var claseTipo = normalizarClaseTipo(evento.tipo);
 
-            var htmlTarjeta = '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+            var htmlTarjeta = '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
+                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
                 '<span class="badge ' + claseTipo + '">' + (evento.tipo || 'Evento') + '</span>' +
                 '<div style="display: flex; align-items: center; gap: 8px;">' +
                 '<span style="color: #D4AF37; font-weight: 700; font-size: 0.95rem;">' + (evento.hora || '') + '</span>';
@@ -662,10 +665,10 @@ function mostrarToastHonor(nombreMusico) {
     if (window.timerToast) clearTimeout(window.timerToast);
     window.timerToast = setTimeout(function() {
         toast.classList.remove('mostrar');
-    }, 2000); // Desaparece a los 2 segundos
+    }, 2000);
 }
 
-// NUEVA FUNCIÓN: Filtrar músicos en tiempo real
+// Filtrar músicos en tiempo real
 function filtrarMusicos() {
     var textoBusqueda = document.getElementById('buscadorMusico').value.toLowerCase().trim();
     var elementos = document.querySelectorAll('.item-componente');
@@ -683,7 +686,7 @@ function filtrarMusicos() {
     });
 }
 
-// FUNCIÓN: Marcar o desmarcar Músico de Honor de forma permanente en Firestore
+// Marcar o desmarcar Músico de Honor de forma permanente en Firestore
 function toggleMusicoHonor(idComp, estadoActual) {
     if (!esAdmin) return;
     
@@ -803,11 +806,8 @@ function cargarComponentesYAsistencia() {
                         badgesHTML = '<span class="badge ensayo" style="font-size: 0.7rem; padding: 3px 7px; margin: 2px 3px 2px 0; display: inline-block;">ENS A:0 F:0</span>';
                     }
 
-                    // Verificamos si es músico de honor
                     var esHonor = comp.esHonor === true;
                     var estiloNombre = esHonor ? 'color: #D4AF37; font-weight: 600;' : 'color: #fff; font-weight: 500;';
-                    
-                    // Estrella interactiva junto al nombre que muestra el mensaje flotante al pulsarla si es honor
                     var iconoHonor = esHonor ? ' <span class="estrella-nombre" onclick="mostrarToastHonor(\'' + comp.nombre.replace(/'/g, "\\'") + '\')" title="Pulsa para ver reconocimiento">⭐</span>' : '';
 
                     var htmlItem = '<div class="item-componente" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">' +
@@ -949,9 +949,7 @@ function iniciarVigilanteDeDia() {
 
 iniciarVigilanteDeDia();
 
-
 // --- CÓDIGO DE NOTIFICACIONES PUSH (FCM) CON ESPERA DE SERVICE WORKER READY ---
-
 const messaging = firebase.messaging();
 
 if ('serviceWorker' in navigator) {
@@ -966,21 +964,20 @@ if ('serviceWorker' in navigator) {
 }
 
 function solicitarPermisoNotificaciones() {
-    alert("1. Botón pulsado correctamente"); // Chivato 1
+    alert("1. Botón pulsado correctamente");
 
     if (typeof firebase === 'undefined' || !firebase.messaging) {
         alert("Error: Firebase Messaging no está disponible.");
         return;
     }
 
-    // Esperamos a que el Service Worker esté completamente listo y activo en el contenedor
     navigator.serviceWorker.ready.then(function(registration) {
         messaging.getToken({ 
             vapidKey: 'BOCVLBQJNFPIfAPyKDQ3K6McfhP_Whelza8KBm8QxeMbp9NhfBdPwAEePkO0CqGn_4-EgNjibQbltCV68Ylnj-iE',
             serviceWorkerRegistration: registration
         }).then(function(currentToken) {
             if (currentToken) {
-                alert("3. Token obtenido con éxito"); // Chivato 3
+                alert("3. Token obtenido con éxito");
                 db.collection("tokens").add({
                     token: currentToken,
                     actualizadoEn: Date.now()
@@ -988,7 +985,7 @@ function solicitarPermisoNotificaciones() {
                     alert('¡Notificaciones activadas y token guardado en Firebase!');
                     var btnNotif = document.getElementById('btnNotificaciones');
                     if (btnNotif) {
-                        btnNotif.style.color = '#22c55e'; // Pone la campana en verde brillante
+                        btnNotif.style.color = '#22c55e';
                         btnNotif.title = 'Avisos Activos';
                     }
                 });
@@ -1002,3 +999,4 @@ function solicitarPermisoNotificaciones() {
         alert('Error: El Service Worker no está listo: ' + err.message);
     });
 }
+
