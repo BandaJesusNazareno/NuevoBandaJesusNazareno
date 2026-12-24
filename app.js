@@ -105,6 +105,16 @@ function eventoYaPasado(evento) {
     return ahora > new Date(+f[1], +f[2] - 1, +f[3] + 1, 6, 0);
 }
 
+// Iconos de las tarjetas
+var ICONOS = {
+    reloj: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M12 6.500V12l3.500 2"/></svg>',
+    lapiz: '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#fff" d="M3 21l1.300-5.300L14.800 5.200l4 4L8.300 19.700z"/><path fill="#f5b942" d="M15.900 4.100l1.500-1.500a1.900 1.900 0 0 1 2.700 0l1.300 1.300a1.900 1.900 0 0 1 0 2.700l-1.500 1.500z"/></svg>',
+    cerrar: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+    fecha: '<svg class="icono-dato" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="18" rx="3" fill="#2f86e0"/><path d="M2 9h20" stroke="#0b2447" stroke-width="1.500"/><path d="M7 2v4M17 2v4" stroke="#8cc4ff" stroke-width="2.400" stroke-linecap="round"/><path d="M6 13h2.500M10.800 13h2.500M15.500 13H18M6 17.500h2.500M10.800 17.500h2.500M15.500 17.500H18" stroke="#d9ecff" stroke-width="2.200"/></svg>',
+    lugar: '<svg class="icono-dato" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f2437b" d="M12 1.500a8 8 0 0 0-8 8c0 5.700 8 13 8 13s8-7.300 8-13a8 8 0 0 0-8-8z"/><circle cx="12" cy="9.500" r="3" fill="#0b1729"/></svg>',
+    nota: '<svg class="icono-dato" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8edf5" d="M4 2h11l5 5v15H4z"/><path fill="#b3bfd1" d="M15 2v5h5z"/><path d="M7 11h9M7 14.500h7M7 18h5" stroke="#e07a2f" stroke-width="1.700"/></svg>'
+};
+
 function normalizarClaseTipo(tipo) {
     if (!tipo) return 'evento';
     return tipo
@@ -402,19 +412,19 @@ function cargarContratosSS2027() {
             var card = document.createElement("div");
             card.className = "tarjeta-evento";
             card.innerHTML =
-                '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
-                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+                '<img src="sombra-escudo.webp" alt="" aria-hidden="true" class="escudo-marca-agua">' +
+                '<div class="tarjeta-cabecera">' +
                     '<span class="badge jornada-ss">' + esc(c.jornada || 'Semana Santa') + '</span>' +
-                    '<div style="display: flex; align-items: center; gap: 8px;">' +
-                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + esc(c.horario || '') + '</span>' +
-                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionContratoSS(\'' + c.id + '\')" title="Editar">✏️</button>' +
-                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarContratoSS(\'' + c.id + '\')" title="Eliminar">✕</button>' +
+                    '<div class="tarjeta-acciones">' +
+                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionContratoSS(\'' + c.id + '\')" title="Editar">' + ICONOS.lapiz + '</button>' +
+                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarContratoSS(\'' + c.id + '\')" title="Eliminar">' + ICONOS.cerrar + '</button>' +
                     '</div>' +
                 '</div>' +
-                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + esc(c.hermandad || '') + '</h3>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Localidad:</strong> ' + esc(c.localidad || '') + '</p>' +
-                (c.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + esc(c.detalles) + '</p>' : '');
+                '<h3 class="tarjeta-titulo">' + esc(c.hermandad || '') + '</h3>' +
+                '<p class="tarjeta-dato">' + ICONOS.fecha + '<span><strong>Fecha:</strong> ' + fechaFmt + '</span></p>' +
+                (c.horario ? '<p class="tarjeta-dato"><span class="icono-dato icono-oro">' + ICONOS.reloj + '</span><span><strong>Horario:</strong> ' + esc(c.horario) + '</span></p>' : '') +
+                '<p class="tarjeta-dato">' + ICONOS.lugar + '<span><strong>Localidad:</strong> ' + esc(c.localidad || '') + '</span></p>' +
+                (c.detalles ? '<p class="tarjeta-dato">' + ICONOS.nota + '<span>' + esc(c.detalles) + '</span></p>' : '');
             contenedor.appendChild(card);
         });
     }).catch(function(err) {
@@ -522,25 +532,25 @@ function cargarProximosActos() {
         arr.forEach(function(act) {
             var fechaFmt = formatearFecha(act.fecha);
             var nombreDia = obtenerNombreDia(act.fecha);
-            var spanDia = nombreDia ? ' <span style="color: #D4AF37; font-weight: 600; text-transform: capitalize;">(' + nombreDia + ')</span>' : '';
+            var spanDia = nombreDia ? ' <span class="tarjeta-dia">(' + nombreDia + ')</span>' : '';
             var claseTipo = normalizarClaseTipo(act.tipo);
 
             var card = document.createElement("div");
             card.className = "tarjeta-evento";
             card.innerHTML =
-                '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
-                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+                '<img src="sombra-escudo.webp" alt="" aria-hidden="true" class="escudo-marca-agua">' +
+                '<div class="tarjeta-cabecera">' +
                     '<span class="badge ' + claseTipo + '">' + esc(act.tipo || 'Acto') + '</span>' +
-                    '<div style="display: flex; align-items: center; gap: 8px;">' +
-                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + esc(act.hora || '') + '</span>' +
-                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionProximoActo(\'' + act.id + '\')" title="Editar">✏️</button>' +
-                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarProximoActo(\'' + act.id + '\')" title="Eliminar">✕</button>' +
+                    '<div class="tarjeta-acciones">' +
+                        (act.hora ? '<span class="pildora-hora">' + ICONOS.reloj + '<span>' + esc(act.hora) + '</span></span>' : '') +
+                        '<button type="button" class="btn-accion-acto" onclick="cargarEdicionProximoActo(\'' + act.id + '\')" title="Editar">' + ICONOS.lapiz + '</button>' +
+                        '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarProximoActo(\'' + act.id + '\')" title="Eliminar">' + ICONOS.cerrar + '</button>' +
                     '</div>' +
                 '</div>' +
-                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + esc(act.titulo || '') + '</h3>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + spanDia + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + esc(act.lugar || '') + '</p>' +
-                (act.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + esc(act.detalles) + '</p>' : '');
+                '<h3 class="tarjeta-titulo">' + esc(act.titulo || '') + '</h3>' +
+                '<p class="tarjeta-dato">' + ICONOS.fecha + '<span><strong>Fecha:</strong> ' + fechaFmt + spanDia + '</span></p>' +
+                '<p class="tarjeta-dato">' + ICONOS.lugar + '<span><strong>Lugar:</strong> ' + esc(act.lugar || '') + '</span></p>' +
+                (act.detalles ? '<p class="tarjeta-dato">' + ICONOS.nota + '<span>' + esc(act.detalles) + '</span></p>' : '');
             contenedor.appendChild(card);
         });
     }).catch(function(err) {
@@ -586,27 +596,27 @@ function escucharEventos() {
             tarjeta.className = "tarjeta-evento";
             var fechaFormateada = formatearFecha(evento.fecha);
             var nombreDia = obtenerNombreDia(evento.fecha);
-            var spanDia = nombreDia ? ' <span style="color: #D4AF37; font-weight: 600; text-transform: capitalize;">(' + nombreDia + ')</span>' : '';
+            var spanDia = nombreDia ? ' <span class="tarjeta-dia">(' + nombreDia + ')</span>' : '';
             var claseTipo = normalizarClaseTipo(evento.tipo);
 
-            var htmlTarjeta = '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
-                '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+            var htmlTarjeta = '<img src="sombra-escudo.webp" alt="" aria-hidden="true" class="escudo-marca-agua">' +
+                '<div class="tarjeta-cabecera">' +
                 '<span class="badge ' + claseTipo + '">' + esc(evento.tipo || 'Evento') + '</span>' +
-                '<div style="display: flex; align-items: center; gap: 8px;">' +
-                '<span style="color: #D4AF37; font-weight: 700; font-size: 0.95rem;">' + esc(evento.hora || '') + '</span>';
+                '<div class="tarjeta-acciones">' +
+                (evento.hora ? '<span class="pildora-hora">' + ICONOS.reloj + '<span>' + esc(evento.hora) + '</span></span>' : '');
 
             if (esAdmin) {
-                htmlTarjeta += '<button type="button" class="btn-accion-acto" onclick="cargarEdicionEvento(\'' + evento.id + '\')" title="Editar acto">✏️</button>' +
-                               '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarEvento(\'' + evento.id + '\')" title="Eliminar acto">✕</button>';
+                htmlTarjeta += '<button type="button" class="btn-accion-acto" onclick="cargarEdicionEvento(\'' + evento.id + '\')" title="Editar acto">' + ICONOS.lapiz + '</button>' +
+                               '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarEvento(\'' + evento.id + '\')" title="Eliminar acto">' + ICONOS.cerrar + '</button>';
             }
 
             htmlTarjeta += '</div></div>' +
-                '<h3 style="color: #ffffff; font-size: 1.25rem; margin-bottom: 10px; font-weight: 600;">' + esc(evento.titulo || '') + '</h3>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFormateada + spanDia + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + esc(evento.lugar || '') + '</p>';
+                '<h3 class="tarjeta-titulo">' + esc(evento.titulo || '') + '</h3>' +
+                '<p class="tarjeta-dato">' + ICONOS.fecha + '<span><strong>Fecha:</strong> ' + fechaFormateada + spanDia + '</span></p>' +
+                '<p class="tarjeta-dato">' + ICONOS.lugar + '<span><strong>Lugar:</strong> ' + esc(evento.lugar || '') + '</span></p>';
 
             if (evento.detalles) {
-                htmlTarjeta += '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📝 ' + esc(evento.detalles) + '</p>';
+                htmlTarjeta += '<p class="tarjeta-dato">' + ICONOS.nota + '<span>' + esc(evento.detalles) + '</span></p>';
             }
 
             tarjeta.innerHTML = htmlTarjeta;
