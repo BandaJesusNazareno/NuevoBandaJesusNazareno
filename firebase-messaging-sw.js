@@ -18,13 +18,18 @@ const messaging = firebase.messaging();
 messaging.onBackgroundMessage(function(payload) {
     console.log('[firebase-messaging-sw.js] Mensaje recibido en segundo plano: ', payload);
     
-    const notificationTitle = (payload.notification && payload.notification.title) ? payload.notification.title : "Banda Jesús Nazareno";
+    // Si el aviso ya trae "notification", Firebase lo muestra solo: así no sale dos veces
+    if (payload.notification) return;
+    const datos = payload.data || {};
+    const notificationTitle = datos.title || "Banda Jesús Nazareno";
     const notificationOptions = {
-        body: (payload.notification && payload.notification.body) ? payload.notification.body : "Nuevo aviso en la agenda oficial",
+        body: datos.body || "Nuevo aviso en la agenda oficial",
+        tag: datos.tag || 'agenda',
+        renotify: true,
         icon: 'icono-192.png'
     };
     
-    self.registration.showNotification(notificationTitle, notificationOptions);
+    return self.registration.showNotification(notificationTitle, notificationOptions);
 });
 
 // Evento crucial para aplicaciones instaladas: abre la app al hacer clic en la notificación

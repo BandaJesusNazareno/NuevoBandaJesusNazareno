@@ -1076,18 +1076,13 @@ if ('serviceWorker' in navigator) {
 function marcarCampanaActiva() {
     var btnNotif = document.getElementById('btnNotificaciones');
     if (btnNotif) {
-        btnNotif.style.color = '#22c55e';
+        btnNotif.classList.add('activa');
         btnNotif.title = 'Avisos activos';
     }
 }
 
-function solicitarPermisoNotificaciones() {
-    if (!messaging || !('serviceWorker' in navigator) || !('PushManager' in window)) {
-        alert('Este navegador no admite avisos. En iPhone, abre la página en Safari, pulsa Compartir y "Añadir a pantalla de inicio", y activa los avisos desde ese icono.');
-        return;
-    }
-
-    navigator.serviceWorker.ready.then(function(registration) {
+function apuntarMovil() {
+    return navigator.serviceWorker.ready.then(function(registration) {
         return messaging.getToken({
             vapidKey: 'BOCVLBQJNFPIfAPyKDQ3K6McfhP_Whelza8KBm8QxeMbp9NhfBdPwAEePkO0CqGn_4-EgNjibQbltCV68Ylnj-iE',
             serviceWorkerRegistration: registration
@@ -1099,8 +1094,38 @@ function solicitarPermisoNotificaciones() {
         return db.collection("tokens").add({ token: token, actualizadoEn: Date.now() }).then(function() {
             localStorage.setItem('bandaTokenAvisos', token);
         });
+    }).then(marcarCampanaActiva);
+}
+
+if (messaging && 'serviceWorker' in navigator && 'PushManager' in window) {
+    // Con la app abierta, el aviso también se muestra
+    try {
+        messaging.onMessage(function(payload) {
+            var d = payload.data || {};
+            navigator.serviceWorker.ready.then(function(registration) {
+                registration.showNotification(d.title || 'Banda Jesús Nazareno', { body: d.body || '', icon: 'icono-192.png', tag: d.tag || 'agenda', renotify: true });
+            });
+        });
+        // Si este móvil ya tenía los avisos activados, se comprueba que sigue apuntado
+        if (localStorage.getItem('bandaTokenAvisos') && Notification.permission === 'granted') {
+            apuntarMovil().catch(function(err) { console.log('No se han podido renovar los avisos:', err); });
+        }
+    } catch (err) {
+        console.log('Avisos no disponibles:', err);
+    }
+}
+
+function solicitarPermisoNotificaciones() {
+    if (!messaging || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert('Este navegador no admite avisos. En iPhone, abre la página en Safari, pulsa Compartir y "Añadir a pantalla de inicio", y activa los avisos desde ese icono.');
+        return;
+    }
+
+    // El permiso se pide nada más pulsar: iPhone lo exige así
+    Promise.resolve(Notification.requestPermission()).then(function(permiso) {
+        if (permiso !== 'granted') throw new Error('permiso no concedido');
+        return apuntarMovil();
     }).then(function() {
-        marcarCampanaActiva();
         alert('Este móvil ya está apuntado para recibir avisos.');
     }).catch(function(err) {
         console.error('Error al activar los avisos:', err);

@@ -1,0 +1,38 @@
+name: Avisos de la agenda
+
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: Enviar un aviso de prueba a todos los móviles apuntados
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: write # solo para que GitHub no pause los avisos tras 60 días sin cambios
+
+concurrency:
+  group: avisos-${{ inputs.prueba && 'prueba' || 'normal' }}
+
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Enviar avisos
+        env:
+          FIREBASE_CUENTA: ${{ secrets.FIREBASE_CUENTA }}
+          PRUEBA: ${{ inputs.prueba }}
+        run: node .github/avisos/enviar.mjs
+      - name: Mantener activos los avisos
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/avisos.yml/enable"
