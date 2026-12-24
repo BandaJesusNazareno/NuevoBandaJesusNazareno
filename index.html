@@ -5,11 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Banda Jesús Nazareno - Agenda Oficial</title>
     <!-- Versión actualizada para forzar la caché del móvil -->
-    <link rel="stylesheet" href="style.css?v=440">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f1d">
+    <link rel="icon" type="image/png" href="icono-192.png">
+    <link rel="apple-touch-icon" href="icono-192.png">
+    <link rel="stylesheet" href="style.css?v=442">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
     <!-- SDK de Firebase Messaging para Notificaciones -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging-compat.js"></script>
 </head>
@@ -82,20 +87,43 @@
 
     <!-- Modal Contraseña -->
     <div id="modalClave" class="modal">
-        <div class="modal-contenido modal-sm">
+        <form class="modal-contenido modal-sm" onsubmit="validarClave(event)">
             <h3>Acceso Administrador</h3>
             <div class="form-group">
-                <input type="password" id="inputClave" placeholder="Escribe la clave de acceso">
+                <input type="password" id="inputClave" placeholder="Escribe la clave de acceso" autocomplete="current-password" required>
             </div>
             <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px;">
-                <input type="checkbox" id="recordarClave" style="width: auto; cursor: pointer;">
-                <label for="recordarClave" style="margin: 0; cursor: pointer; color: #cbd5e1; font-size: 0.85rem;">Recordar contraseña</label>
+                <input type="checkbox" id="recordarClave" checked style="width: auto; cursor: pointer;">
+                <label for="recordarClave" style="margin: 0; cursor: pointer; color: #cbd5e1; font-size: 0.85rem;">Mantener la sesión abierta en este móvil</label>
             </div>
             <div class="modal-botones" style="margin-top: 15px;">
                 <button type="button" class="btn-secundario" onclick="cerrarModal('modalClave')">Cancelar</button>
-                <button type="button" class="btn-principal" onclick="validarClave()">Entrar</button>
+                <button type="submit" id="btnEntrarAdmin" class="btn-principal">Entrar</button>
             </div>
-        </div>
+        </form>
+    </div>
+
+    <!-- Modal Cambiar Contraseña -->
+    <div id="modalCambioClave" class="modal">
+        <form id="formCambioClave" class="modal-contenido modal-sm" onsubmit="cambiarClave(event)">
+            <h3>Cambiar contraseña</h3>
+            <div class="form-group">
+                <label for="claveActual">Contraseña actual</label>
+                <input type="password" id="claveActual" autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+                <label for="claveNueva">Contraseña nueva (mínimo 10 caracteres)</label>
+                <input type="password" id="claveNueva" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+                <label for="claveNueva2">Repite la contraseña nueva</label>
+                <input type="password" id="claveNueva2" autocomplete="new-password" required>
+            </div>
+            <div class="modal-botones">
+                <button type="button" class="btn-secundario" onclick="cerrarModal('modalCambioClave')">Cancelar</button>
+                <button type="submit" class="btn-principal">Cambiar</button>
+            </div>
+        </form>
     </div>
 
     <!-- Modal Menú de Administrador (Independiente para cerrar sesión) -->
@@ -107,6 +135,7 @@
             </div>
             <p style="color: #cbd5e1; font-size: 0.9rem; margin-bottom: 20px;">Sesión de administrador activa.</p>
             <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn-secundario" onclick="abrirCambioClave()" style="width: 100%;">🔑 Cambiar contraseña</button>
                 <button type="button" class="btn-secundario" onclick="cerrarSesionAdmin()" style="width: 100%;">🔒 Cerrar Sesión de Administrador</button>
                 <button type="button" class="btn-principal" onclick="cerrarModal('modalMenuAdmin')" style="width: 100%;">Volver</button>
             </div>
@@ -293,7 +322,7 @@
     <div id="panelAdmin" class="modal">
         <div class="modal-contenido">
             <div class="modal-header">
-                <h3>Añadir Nuevo Acto</h3>
+                <h3 id="tituloPanelAdmin">Añadir Nuevo Acto</h3>
                 <span class="btn-cerrar" onclick="cerrarModal('panelAdmin')">&times;</span>
             </div>
 
@@ -417,6 +446,6 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=440"></script>
+    <script src="app.js?v=442"></script>
 </body>
 </html>

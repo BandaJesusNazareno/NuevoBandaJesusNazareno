@@ -21,7 +21,7 @@ messaging.onBackgroundMessage(function(payload) {
     const notificationTitle = (payload.notification && payload.notification.title) ? payload.notification.title : "Banda Jesús Nazareno";
     const notificationOptions = {
         body: (payload.notification && payload.notification.body) ? payload.notification.body : "Nuevo aviso en la agenda oficial",
-        icon: 'escudo.png'
+        icon: 'icono-192.png'
     };
     
     self.registration.showNotification(notificationTitle, notificationOptions);

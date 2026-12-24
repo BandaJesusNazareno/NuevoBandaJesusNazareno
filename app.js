@@ -20,11 +20,20 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const auth = firebase.auth();
+
+// Usuario administrador de Firebase. La contraseña NO está aquí: la comprueba Firebase.
+const ADMIN_EMAIL = "admin@bandajesusnazareno2012.firebaseapp.com";
 const eventosRef = db.collection("eventos");
 const proximosActosRef = db.collection("proximos_actos");
 const contratosSS2027Ref = db.collection("contratos_ss_2027");
 
-var esAdmin = localStorage.getItem("bandaAdmin") === "true";
+var esAdmin = false; // Lo decide Firebase al iniciar sesión
+try {
+    // Limpia lo que guardaba la versión anterior
+    localStorage.removeItem("bandaAdmin");
+    localStorage.removeItem("bandaPassword");
+} catch (err) {}
 var idEventoEditando = null;
 var idProximoActoEditando = null;
 var idContratoSSEditando = null;
@@ -68,6 +77,34 @@ function cerrarContratosSS2027() {
     document.getElementById("modalContratosSS2027").style.display = "none";
 }
 
+// Muestra el texto tal cual, aunque lleve símbolos como < o comillas
+function esc(texto) {
+    return String(texto === undefined || texto === null ? '' : texto)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// Fecha de hoy (AAAA-MM-DD) según la hora del móvil
+function fechaHoyLocal() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// Ensayos: desaparecen 1 h 30 min después de empezar. Resto: a las 6:00 del día siguiente.
+function eventoYaPasado(evento) {
+    var f = /^(\d{4})-(\d{2})-(\d{2})$/.exec(evento.fecha || '');
+    if (!f) return false;
+    var ahora = new Date();
+    if (normalizarClaseTipo(evento.tipo) === 'ensayo') {
+        // Admite "20:30", "20:30 h", "20.30" y "20 h"
+        var h = /(\d{1,2})(?:\s*[:.]\s*(\d{2}))?/.exec(evento.hora || '');
+        if (h && +h[1] < 24) {
+            return ahora > new Date(+f[1], +f[2] - 1, +f[3], +h[1], +(h[2] || 0) + 90);
+        }
+    }
+    return ahora > new Date(+f[1], +f[2] - 1, +f[3] + 1, 6, 0);
+}
+
 function normalizarClaseTipo(tipo) {
     if (!tipo) return 'evento';
     return tipo
@@ -106,18 +143,7 @@ function pedirClave() {
         document.getElementById("modalMenuAdmin").style.display = "flex";
         document.body.style.overflow = 'hidden';
     } else {
-        var savedPass = localStorage.getItem("bandaPassword");
-        var inputClave = document.getElementById("inputClave");
-        var chkRecordar = document.getElementById("recordarClave");
-        
-        if (savedPass) {
-            inputClave.value = savedPass;
-            if (chkRecordar) chkRecordar.checked = true;
-        } else {
-            inputClave.value = "";
-            if (chkRecordar) chkRecordar.checked = false;
-        }
-
+        document.getElementById("inputClave").value = "";
         document.getElementById("modalClave").style.display = "flex";
         document.body.style.overflow = 'hidden';
     }
@@ -141,48 +167,114 @@ function cerrarModalAsistencia() {
     window.scrollTo(0, 0);
 }
 
-function validarClave() {
-    var claveIngresada = document.getElementById("inputClave").value;
-    var chkRecordar = document.getElementById("recordarClave");
-
-    if (claveIngresada === "nazareno2012") {  
-        esAdmin = true;
-        localStorage.setItem("bandaAdmin", "true");
-        
-        if (chkRecordar && chkRecordar.checked) {
-            localStorage.setItem("bandaPassword", "nazareno2012");
-        } else {
-            localStorage.removeItem("bandaPassword");
-        }
-
-        document.getElementById("inputClave").value = "";
-        cerrarModal("modalClave");
-        crearBotonFlotante();
-        escucharEventos();
-        actualizarVisibilidadAdmin();
-
-        if (document.getElementById("modalAsistencia").style.display === "block") {
-            cargarComponentesYAsistencia();
-        }
-    } else {
-        alert("Contraseña incorrecta");
+function mensajeErrorAcceso(err) {
+    switch (err && err.code) {
+        case 'auth/wrong-password':
+        case 'auth/invalid-credential':
+        case 'auth/invalid-login-credentials':
+        case 'auth/user-not-found':
+            return 'Contraseña incorrecta';
+        case 'auth/too-many-requests':
+            return 'Demasiados intentos. Espera unos minutos y vuelve a probar.';
+        case 'auth/network-request-failed':
+            return 'No hay conexión. Comprueba tu internet.';
+        case 'auth/operation-not-allowed':
+        case 'auth/configuration-not-found':
+            return 'Falta activar el acceso con correo y contraseña en Firebase.';
+        case 'auth/weak-password':
+        case 'auth/password-does-not-meet-requirements':
+            return 'La contraseña nueva es demasiado débil. Prueba con una más larga.';
+        default:
+            return 'No se ha podido completar: ' + ((err && (err.code || err.message)) || 'error desconocido');
     }
 }
 
+function validarClave(e) {
+    if (e) e.preventDefault();
+    var clave = document.getElementById("inputClave").value;
+    var boton = document.getElementById("btnEntrarAdmin");
+    if (!clave || boton.disabled) return;
+
+    var tipoSesion = document.getElementById("recordarClave").checked ? 'local' : 'session';
+    boton.disabled = true;
+
+    auth.setPersistence(tipoSesion).then(function() {
+        return auth.signInWithEmailAndPassword(ADMIN_EMAIL, clave);
+    }).then(function() {
+        document.getElementById("inputClave").value = "";
+        cerrarModal("modalClave");
+    }).catch(function(err) {
+        alert(mensajeErrorAcceso(err));
+    }).then(function() {
+        boton.disabled = false;
+    });
+}
+
 function cerrarSesionAdmin() {
-    esAdmin = false;
-    localStorage.removeItem("bandaAdmin");
+    auth.signOut().then(function() {
+        cerrarModal('modalMenuAdmin');
+    }).catch(function(err) {
+        alert(mensajeErrorAcceso(err));
+    });
+}
+
+function abrirCambioClave() {
+    document.getElementById("formCambioClave").reset();
     cerrarModal('modalMenuAdmin');
-    cerrarContratosSS2027();
-    cerrarModalProximamente();
-    
-    var btnFlotante = document.getElementById("btnFlotanteAgregar");
-    if (btnFlotante) btnFlotante.remove();
+    document.getElementById("modalCambioClave").style.display = "flex";
+    document.body.style.overflow = 'hidden';
+}
+
+function cambiarClave(e) {
+    if (e) e.preventDefault();
+    var actual = document.getElementById("claveActual").value;
+    var nueva = document.getElementById("claveNueva").value;
+    if (nueva.length < 10) {
+        alert("La contraseña nueva debe tener al menos 10 caracteres.");
+        return;
+    }
+    if (nueva !== document.getElementById("claveNueva2").value) {
+        alert("Las dos contraseñas nuevas no coinciden.");
+        return;
+    }
+    var usuario = auth.currentUser;
+    if (!usuario) return;
+
+    usuario.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(ADMIN_EMAIL, actual)).then(function() {
+        return usuario.updatePassword(nueva);
+    }).then(function() {
+        document.getElementById("formCambioClave").reset();
+        cerrarModal('modalCambioClave');
+        alert("Contraseña cambiada.");
+    }).catch(function(err) {
+        alert(mensajeErrorAcceso(err));
+    });
+}
+
+// Firebase avisa aquí al entrar, al salir y al abrir la app con la sesión guardada
+auth.onAuthStateChanged(function(usuario) {
+    var ahoraEsAdmin = !!usuario && usuario.email === ADMIN_EMAIL;
+    if (ahoraEsAdmin === esAdmin) return;
+    esAdmin = ahoraEsAdmin;
+
+    if (esAdmin) {
+        crearBotonFlotante();
+    } else {
+        var btnFlotante = document.getElementById("btnFlotanteAgregar");
+        if (btnFlotante) btnFlotante.remove();
+        ['panelAdmin', 'modalFormContratoSS', 'modalFormProximoActo', 'modalCambioClave'].forEach(cerrarModal);
+        document.getElementById("listaContratosSS2027").innerHTML = "";
+        document.getElementById("listaProximosActos").innerHTML = "";
+        cerrarContratosSS2027();
+        if (document.getElementById("modalProximamente").style.display === "block") cerrarModalProximamente();
+    }
 
     actualizarVisibilidadAdmin();
-
     escucharEventos();
-}
+    if (document.getElementById("modalAsistencia").style.display === "block") {
+        cargarComponentesYAsistencia();
+    }
+});
 
 function crearBotonFlotante() {
     if (document.getElementById("btnFlotanteAgregar")) return;
@@ -200,6 +292,7 @@ function abrirFormularioDirecto() {
     if (esAdmin) {
         idEventoEditando = null;
         document.getElementById("formEvento").reset();
+        document.getElementById("tituloPanelAdmin").innerText = "Añadir Nuevo Acto";
         document.getElementById("panelAdmin").style.display = "flex";
         document.body.style.overflow = 'hidden';
     } else {
@@ -311,17 +404,17 @@ function cargarContratosSS2027() {
             card.innerHTML =
                 '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
-                    '<span class="badge jornada-ss">' + (c.jornada || 'Semana Santa') + '</span>' +
+                    '<span class="badge jornada-ss">' + esc(c.jornada || 'Semana Santa') + '</span>' +
                     '<div style="display: flex; align-items: center; gap: 8px;">' +
-                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + (c.horario || '') + '</span>' +
+                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + esc(c.horario || '') + '</span>' +
                         '<button type="button" class="btn-accion-acto" onclick="cargarEdicionContratoSS(\'' + c.id + '\')" title="Editar">✏️</button>' +
                         '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarContratoSS(\'' + c.id + '\')" title="Eliminar">✕</button>' +
                     '</div>' +
                 '</div>' +
-                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + (c.hermandad || '') + '</h3>' +
+                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + esc(c.hermandad || '') + '</h3>' +
                 '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Localidad:</strong> ' + (c.localidad || '') + '</p>' +
-                (c.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + c.detalles + '</p>' : '');
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Localidad:</strong> ' + esc(c.localidad || '') + '</p>' +
+                (c.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + esc(c.detalles) + '</p>' : '');
             contenedor.appendChild(card);
         });
     }).catch(function(err) {
@@ -437,17 +530,17 @@ function cargarProximosActos() {
             card.innerHTML =
                 '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
-                    '<span class="badge ' + claseTipo + '">' + (act.tipo || 'Acto') + '</span>' +
+                    '<span class="badge ' + claseTipo + '">' + esc(act.tipo || 'Acto') + '</span>' +
                     '<div style="display: flex; align-items: center; gap: 8px;">' +
-                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + (act.hora || '') + '</span>' +
+                        '<span style="color: #D4AF37; font-weight: 700; font-size: 0.9rem;">' + esc(act.hora || '') + '</span>' +
                         '<button type="button" class="btn-accion-acto" onclick="cargarEdicionProximoActo(\'' + act.id + '\')" title="Editar">✏️</button>' +
                         '<button type="button" class="btn-accion-acto btn-eliminar-acto" onclick="borrarProximoActo(\'' + act.id + '\')" title="Eliminar">✕</button>' +
                     '</div>' +
                 '</div>' +
-                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + (act.titulo || '') + '</h3>' +
+                '<h3 style="color: #ffffff; font-size: 1.15rem; margin: 0 0 8px 0; font-weight: 600;">' + esc(act.titulo || '') + '</h3>' +
                 '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFmt + spanDia + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + (act.lugar || '') + '</p>' +
-                (act.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + act.detalles + '</p>' : '');
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + esc(act.lugar || '') + '</p>' +
+                (act.detalles ? '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.88rem;">📝 ' + esc(act.detalles) + '</p>' : '');
             contenedor.appendChild(card);
         });
     }).catch(function(err) {
@@ -455,8 +548,11 @@ function cargarProximosActos() {
     });
 }
 
+var dejarDeEscucharEventos = null;
+
 function escucharEventos() {
-    eventosRef.onSnapshot(function(snapshot) {
+    if (dejarDeEscucharEventos) dejarDeEscucharEventos();
+    dejarDeEscucharEventos = eventosRef.onSnapshot(function(snapshot) {
         var lista = document.getElementById("listaEventos");
         if (!lista) return;
         
@@ -484,16 +580,7 @@ function escucharEventos() {
         });
 
         eventosArr.forEach(function(evento) {
-            if (evento.tipo && evento.tipo.toLowerCase() === "ensayo" && evento.fecha && evento.hora) {
-                var fechaHoraEventoStr = evento.fecha + 'T' + evento.hora + ':00';
-                var fechaHoraEvento = new Date(fechaHoraEventoStr);
-                var tiempoLimite = new Date(fechaHoraEvento.getTime() + 5400000);
-                var ahora = new Date();
-
-                if (ahora > tiempoLimite) {
-                    return;
-                }
-            }
+            if (eventoYaPasado(evento)) return;
 
             var tarjeta = document.createElement("div");
             tarjeta.className = "tarjeta-evento";
@@ -504,9 +591,9 @@ function escucharEventos() {
 
             var htmlTarjeta = '<img src="escudo.png" alt="" aria-hidden="true" class="escudo-marca-agua">' +
                 '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
-                '<span class="badge ' + claseTipo + '">' + (evento.tipo || 'Evento') + '</span>' +
+                '<span class="badge ' + claseTipo + '">' + esc(evento.tipo || 'Evento') + '</span>' +
                 '<div style="display: flex; align-items: center; gap: 8px;">' +
-                '<span style="color: #D4AF37; font-weight: 700; font-size: 0.95rem;">' + (evento.hora || '') + '</span>';
+                '<span style="color: #D4AF37; font-weight: 700; font-size: 0.95rem;">' + esc(evento.hora || '') + '</span>';
 
             if (esAdmin) {
                 htmlTarjeta += '<button type="button" class="btn-accion-acto" onclick="cargarEdicionEvento(\'' + evento.id + '\')" title="Editar acto">✏️</button>' +
@@ -514,28 +601,29 @@ function escucharEventos() {
             }
 
             htmlTarjeta += '</div></div>' +
-                '<h3 style="color: #ffffff; font-size: 1.25rem; margin-bottom: 10px; font-weight: 600;">' + (evento.titulo || '') + '</h3>' +
+                '<h3 style="color: #ffffff; font-size: 1.25rem; margin-bottom: 10px; font-weight: 600;">' + esc(evento.titulo || '') + '</h3>' +
                 '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📅 <strong style="color: #D4AF37;">Fecha:</strong> ' + fechaFormateada + spanDia + '</p>' +
-                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + (evento.lugar || '') + '</p>';
+                '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📍 <strong style="color: #D4AF37;">Lugar:</strong> ' + esc(evento.lugar || '') + '</p>';
 
             if (evento.detalles) {
-                htmlTarjeta += '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📝 ' + evento.detalles + '</p>';
+                htmlTarjeta += '<p style="margin: 4px 0; color: #cbd5e1; font-size: 0.9rem;">📝 ' + esc(evento.detalles) + '</p>';
             }
 
             tarjeta.innerHTML = htmlTarjeta;
             lista.appendChild(tarjeta);
         });
+
+        if (!lista.children.length) {
+            lista.innerHTML = "<p style='text-align:center;'>No hay eventos programados.</p>";
+        }
+    }, function(err) {
+        console.error("Error cargando la agenda:", err);
+        var lista = document.getElementById("listaEventos");
+        if (lista) lista.innerHTML = "<p style='text-align:center;'>No se ha podido cargar la agenda. Comprueba tu conexión.</p>";
     });
 }
 
 escucharEventos();
-
-if (esAdmin) {
-    crearBotonFlotante();
-    document.addEventListener("DOMContentLoaded", function() {
-        actualizarVisibilidadAdmin();
-    });
-}
 
 function cargarEdicionEvento(id) {
     if (!esAdmin) return;
@@ -543,6 +631,7 @@ function cargarEdicionEvento(id) {
     if (!evento) return;
 
     idEventoEditando = id;
+    document.getElementById("tituloPanelAdmin").innerText = "Editar Acto";
     document.getElementById("tituloEvento").value = evento.titulo || "";
     document.getElementById("tipoEvento").value = evento.tipo || "Ensayo";
     document.getElementById("horaEvento").value = evento.hora || "";
@@ -598,7 +687,7 @@ function borrarEvento(id) {
 }
 
 function abrirPanelAsistencia() {
-    var hoy = new Date().toISOString().split('T')[0];
+    var hoy = fechaHoyLocal();
     var inputFecha = document.getElementById('fechaAsistencia');
     if (inputFecha) {
         inputFecha.value = hoy;
@@ -643,10 +732,10 @@ function verificarActoEnFecha(fechaSeleccionada) {
 
         var htmlBadge = '<div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 6px; border-left: 4px solid var(--color-secundario);">' +
             '<div style="display: flex; align-items: center; gap: 8px;">' +
-                '<span class="badge ' + tipoClase + '">' + tipo + '</span>' +
-                '<span style="color: #fff; font-size: 0.9rem; font-weight: 600;">' + titulo + '</span>' +
+                '<span class="badge ' + tipoClase + '">' + esc(tipo) + '</span>' +
+                '<span style="color: #fff; font-size: 0.9rem; font-weight: 600;">' + esc(titulo) + '</span>' +
             '</div>' +
-            '<span style="color: var(--color-secundario); font-size: 0.85rem; font-weight: 700;">' + hora + '</span>' +
+            '<span style="color: var(--color-secundario); font-size: 0.85rem; font-weight: 700;">' + esc(hora) + '</span>' +
         '</div>';
 
         contenedorIndicador.innerHTML = htmlBadge;
@@ -659,7 +748,7 @@ function verificarActoEnFecha(fechaSeleccionada) {
 function mostrarToastHonor(nombreMusico) {
     var toast = document.getElementById('toastHonor');
     if (!toast) return;
-    toast.innerHTML = '⭐ <strong>' + nombreMusico + '</strong> es Músico de Honor';
+    toast.innerHTML = '⭐ <strong>' + esc(nombreMusico) + '</strong> es Músico de Honor';
     toast.classList.add('mostrar');
     
     if (window.timerToast) clearTimeout(window.timerToast);
@@ -702,9 +791,13 @@ function toggleMusicoHonor(idComp, estadoActual) {
     });
 }
 
+var numCargaAsistencia = 0;
+
 function cargarComponentesYAsistencia() {
     var fechaSeleccionada = document.getElementById('fechaAsistencia').value;
     if (!fechaSeleccionada) return;
+
+    var estaCarga = ++numCargaAsistencia;
 
     verificarActoEnFecha(fechaSeleccionada);
 
@@ -764,6 +857,8 @@ function cargarComponentesYAsistencia() {
             var totalAusentes = 0;
 
             db.collection("asistencias").doc(fechaSeleccionada).get().then(function(asistenciaDoc) {
+                if (estaCarga !== numCargaAsistencia) return; // Ya hay una carga más reciente
+
                 var registrosAsistencia = asistenciaDoc.exists ? asistenciaDoc.data().registros || {} : {};
 
                 componentesArr.forEach(function(comp) {
@@ -808,12 +903,12 @@ function cargarComponentesYAsistencia() {
 
                     var esHonor = comp.esHonor === true;
                     var estiloNombre = esHonor ? 'color: #D4AF37; font-weight: 600;' : 'color: #fff; font-weight: 500;';
-                    var iconoHonor = esHonor ? ' <span class="estrella-nombre" onclick="mostrarToastHonor(\'' + comp.nombre.replace(/'/g, "\\'") + '\')" title="Pulsa para ver reconocimiento">⭐</span>' : '';
+                    var iconoHonor = esHonor ? ' <span class="estrella-nombre" onclick="mostrarToastHonor(\'' + esc(String(comp.nombre || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + '\')" title="Pulsa para ver reconocimiento">⭐</span>' : '';
 
                     var htmlItem = '<div class="item-componente" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 1px solid rgba(255,255,255,0.08);">' +
                         '<div style="display: flex; flex-direction: column; gap: 6px; flex: 1; padding-right: 8px;">' +
                             '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">' +
-                                '<span style="' + estiloNombre + ' font-size: 0.95rem;">' + comp.nombre + iconoHonor + '</span>' +
+                                '<span style="' + estiloNombre + ' font-size: 0.95rem;">' + esc(comp.nombre) + iconoHonor + '</span>' +
                             '</div>' +
                             '<div style="display: flex; flex-wrap: wrap; gap: 2px;">' + badgesHTML + '</div>' +
                         '</div>' +
@@ -870,15 +965,14 @@ function marcarAsistenciaDirecto(e, idComp, estado) {
     if (!fechaSeleccionada) return;
 
     var ref = db.collection("asistencias").doc(fechaSeleccionada);
-    ref.get().then(function(doc) {
-        var currentRegistros = doc.exists ? doc.data().registros || {} : {};
-        currentRegistros[idComp] = estado;
-
-        ref.set({ fecha: fechaSeleccionada, registros: currentRegistros }).then(function() {
-            cargarComponentesYAsistencia();
-        });
+    // Guarda solo la marca de este músico, sin pisar las de los demás
+    var registro = {};
+    registro[idComp] = estado;
+    ref.set({ fecha: fechaSeleccionada, registros: registro }, { merge: true }).then(function() {
+        cargarComponentesYAsistencia();
     }).catch(function(error) {
         console.error("Error al actualizar asistencia:", error);
+        alert("No se ha podido guardar la asistencia. Inténtalo de nuevo.");
     });
 }
 
@@ -932,14 +1026,20 @@ function eliminarComponente(idComp) {
     }
 }
 
+// Al llegar la medianoche pasa al día nuevo, pero solo si se estaba viendo el día de hoy.
+// Si se ha elegido otra fecha a mano, no se toca.
 function iniciarVigilanteDeDia() {
+    var diaAnterior = fechaHoyLocal();
     setInterval(function() {
+        var hoy = fechaHoyLocal();
+        if (hoy === diaAnterior) return;
+        var ayer = diaAnterior;
+        diaAnterior = hoy;
         var modalAsistencia = document.getElementById('modalAsistencia');
         if (modalAsistencia && modalAsistencia.style.display === 'block') {
-            var hoy = new Date().toISOString().split('T')[0];
             var inputFecha = document.getElementById('fechaAsistencia');
             
-            if (inputFecha && inputFecha.value !== hoy) {
+            if (inputFecha && inputFecha.value === ayer) {
                 inputFecha.value = hoy;
                 cargarComponentesYAsistencia();
             }
@@ -949,54 +1049,55 @@ function iniciarVigilanteDeDia() {
 
 iniciarVigilanteDeDia();
 
-// --- CÓDIGO DE NOTIFICACIONES PUSH (FCM) CON ESPERA DE SERVICE WORKER READY ---
-const messaging = firebase.messaging();
+// --- NOTIFICACIONES PUSH (FCM) ---
+var messaging = null;
+try {
+    messaging = firebase.messaging();
+} catch (err) {
+    console.log('Este navegador no admite avisos:', err);
+}
 
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('firebase-messaging-sw.js')
-        .then(function(registration) {
-            console.log('Service Worker registrado con éxito:', registration.scope);
-            messaging.useServiceWorker(registration);
-        })
-        .catch(function(err) {
-            console.log('Falló el registro del Service Worker:', err);
-        });
+    navigator.serviceWorker.register('firebase-messaging-sw.js').catch(function(err) {
+        console.log('Falló el registro del Service Worker:', err);
+    });
+}
+
+function marcarCampanaActiva() {
+    var btnNotif = document.getElementById('btnNotificaciones');
+    if (btnNotif) {
+        btnNotif.style.color = '#22c55e';
+        btnNotif.title = 'Avisos activos';
+    }
 }
 
 function solicitarPermisoNotificaciones() {
-    alert("1. Botón pulsado correctamente");
-
-    if (typeof firebase === 'undefined' || !firebase.messaging) {
-        alert("Error: Firebase Messaging no está disponible.");
+    if (!messaging || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert('Este navegador no admite avisos. En iPhone, abre la página en Safari, pulsa Compartir y "Añadir a pantalla de inicio", y activa los avisos desde ese icono.');
         return;
     }
 
     navigator.serviceWorker.ready.then(function(registration) {
-        messaging.getToken({ 
+        return messaging.getToken({
             vapidKey: 'BOCVLBQJNFPIfAPyKDQ3K6McfhP_Whelza8KBm8QxeMbp9NhfBdPwAEePkO0CqGn_4-EgNjibQbltCV68Ylnj-iE',
             serviceWorkerRegistration: registration
-        }).then(function(currentToken) {
-            if (currentToken) {
-                alert("3. Token obtenido con éxito");
-                db.collection("tokens").add({
-                    token: currentToken,
-                    actualizadoEn: Date.now()
-                }).then(function() {
-                    alert('¡Notificaciones activadas y token guardado en Firebase!');
-                    var btnNotif = document.getElementById('btnNotificaciones');
-                    if (btnNotif) {
-                        btnNotif.style.color = '#22c55e';
-                        btnNotif.title = 'Avisos Activos';
-                    }
-                });
-            } else {
-                alert('No se pudo obtener el token de registro.');
-            }
-        }).catch(function(err) {
-            alert('Error al recuperar el token: ' + err.message);
         });
+    }).then(function(token) {
+        if (!token) throw new Error('sin token');
+        // Si este móvil ya estaba apuntado, no se guarda dos veces
+        if (localStorage.getItem('bandaTokenAvisos') === token) return;
+        return db.collection("tokens").add({ token: token, actualizadoEn: Date.now() }).then(function() {
+            localStorage.setItem('bandaTokenAvisos', token);
+        });
+    }).then(function() {
+        marcarCampanaActiva();
+        alert('Este móvil ya está apuntado para recibir avisos.');
     }).catch(function(err) {
-        alert('Error: El Service Worker no está listo: ' + err.message);
+        console.error('Error al activar los avisos:', err);
+        if (window.Notification && Notification.permission === 'denied') {
+            alert('Los avisos están bloqueados. Actívalos en los ajustes del navegador para esta página.');
+        } else {
+            alert('No se han podido activar los avisos. Inténtalo más tarde.');
+        }
     });
 }
-
