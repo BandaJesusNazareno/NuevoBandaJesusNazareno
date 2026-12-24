@@ -9,6 +9,7 @@
     var activa = null;
     var posiciones = {};
     var dedo = null;
+    var tocado = false;
 
     function actualizar() {
         var nueva = null;
@@ -21,7 +22,15 @@
         if (nueva) document.getElementById(nueva).classList.add('pantalla-activa');
         document.body.classList.toggle('con-pantalla', !!nueva);
         activa = nueva;
-        window.scrollTo(0, posiciones[activa || 'agenda'] || (activa ? 1 : 0));
+        // Se coloca en su sitio, y otra vez cuando el móvil ha terminado de pintar y de frenar el desplazamiento
+        var altura = posiciones[activa || 'agenda'] || (activa ? 1 : 0);
+        tocado = false;
+        window.scrollTo(0, altura);
+        [50, 200, 400].forEach(function(ms) {
+            setTimeout(function() {
+                if (!tocado && activa === nueva) window.scrollTo(0, altura);
+            }, ms);
+        });
     }
 
     var observador = new MutationObserver(actualizar);
@@ -34,7 +43,10 @@
         posiciones[activa || 'agenda'] = window.scrollY;
     }, { passive: true });
 
+    document.addEventListener('wheel', function() { tocado = true; }, { passive: true });
+
     document.addEventListener('touchstart', function(e) {
+        tocado = true;
         dedo = e.touches.length === 1 ? e.touches[0].clientY : null;
     }, { passive: true });
 
@@ -80,6 +92,7 @@
             if (activa !== 'modalAsistencia' || ++intentos > 40) return clearInterval(espera);
             if (!document.querySelector('#listaCornetasAsistencia .item-componente, #listaBateriaAsistencia .item-componente')) return;
             clearInterval(espera);
+            tocado = true;
             window.scrollTo(0, v.altura);
         }, 100);
     };

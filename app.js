@@ -275,7 +275,7 @@ auth.onAuthStateChanged(function(usuario) {
     } else {
         var btnFlotante = document.getElementById("btnFlotanteAgregar");
         if (btnFlotante) btnFlotante.remove();
-        ['panelAdmin', 'modalFormContratoSS', 'modalFormProximoActo', 'modalCambioClave'].forEach(cerrarModal);
+        ['panelAdmin', 'modalFormContratoSS', 'modalFormProximoActo', 'modalCambioClave', 'modalReinicio'].forEach(cerrarModal);
         document.getElementById("listaContratosSS2027").innerHTML = "";
         document.getElementById("listaProximosActos").innerHTML = "";
         cerrarContratosSS2027();
@@ -1002,6 +1002,104 @@ function etiquetaPorcentaje(statsPorTipo) {
     if (si && pct === 0) pct = 1;
     var nivel = pct >= 80 ? 'alto' : (pct >= 50 ? 'medio' : 'bajo');
     return '<span class="porcentaje ' + nivel + '" title="Ha asistido a ' + si + ' de ' + total + '">' + pct + ' %</span>';
+}
+
+// ---------- Reiniciar las asistencias (solo Admin) ----------
+// Antes de borrar se guarda una copia, que solo puede leer el administrador, para poder deshacerlo.
+function copiaAsistenciasRef() { return db.collection("fichajes").doc("copia-asistencias"); }
+
+function escribirEnLotes(operaciones) {
+    if (!operaciones.length) return Promise.resolve();
+    var lote = db.batch();
+    operaciones.slice(0, 450).forEach(function(op) { op(lote); });
+    return lote.commit().then(function() { return escribirEnLotes(operaciones.slice(450)); });
+}
+
+function abrirReinicio() {
+    if (!esAdmin) return;
+    var dias = Object.keys(asistenciasPorFecha).length;
+    document.getElementById("textoReinicio").textContent = dias ?
+        "Se borrarán los Sí, los No y los porcentajes de " + (dias === 1 ? "1 día" : "los " + dias + " días") + " que hay guardados. Los músicos y la agenda no se tocan." :
+        "Ahora mismo no hay ninguna asistencia guardada.";
+    document.getElementById("formReinicio").reset();
+    comprobarReinicio();
+    document.getElementById("btnDeshacerReinicio").style.display = "none";
+    document.getElementById("modalReinicio").style.display = "flex";
+
+    copiaAsistenciasRef().get().then(function(doc) {
+        if (!doc.exists || !esAdmin) return;
+        var btn = document.getElementById("btnDeshacerReinicio");
+        btn.textContent = "↩️ Recuperar lo borrado el " + formatearFecha(doc.data().creada);
+        btn.style.display = "block";
+    }).catch(function(err) { console.error("No se ha podido leer la copia:", err); });
+}
+
+function comprobarReinicio() {
+    var texto = document.getElementById("confirmarReinicio").value.trim().toLowerCase();
+    var bien = (texto === "reiniciar" || texto === "reniciar") && Object.keys(asistenciasPorFecha).length > 0;
+    document.getElementById("btnConfirmarReinicio").disabled = !bien;
+    return bien;
+}
+
+function reiniciarAsistencias(e) {
+    if (e) e.preventDefault();
+    if (!esAdmin || !comprobarReinicio()) return;
+    var btn = document.getElementById("btnConfirmarReinicio");
+    btn.disabled = true;
+    btn.textContent = "Borrando…";
+    var terminarPicar = picarPausar();
+
+    db.collection("asistencias").get().then(function(snap) {
+        var dias = {}, borrar = [];
+        snap.forEach(function(doc) {
+            dias[doc.id] = { registros: doc.data().registros || {}, cerrado: !!doc.data().cerrado };
+            borrar.push(function(lote) { lote.delete(db.collection("asistencias").doc(doc.id)); });
+        });
+        // Primero la copia: si falla, no se borra nada
+        // Si hoy ya se empezó un reinicio y se cortó, la copia se completa en vez de sustituirse.
+        return copiaAsistenciasRef().get().then(function(copia) {
+            var hoy = fechaHoyLocal();
+            var previa = copia.exists && copia.data().creada === hoy ? copia.data().dias : {};
+            return copiaAsistenciasRef().set({ creada: hoy, dias: Object.assign({}, previa, dias) });
+        }).then(function() {
+            return picarOperacionesReinicio();
+        }).then(function(extra) {
+            return escribirEnLotes(extra.concat(borrar));
+        });
+    }).then(function() {
+        cerrarModal("modalReinicio");
+        alert("Asistencias reiniciadas. Todos empiezan de cero.");
+    }).catch(function(err) {
+        console.error("Error al reiniciar:", err);
+        alert("No se ha podido reiniciar del todo. Comprueba tu conexión y prueba otra vez.");
+    }).then(function() {
+        terminarPicar();
+        btn.textContent = "Reiniciar";
+        comprobarReinicio();
+        cargarComponentesYAsistencia();
+    });
+}
+
+function deshacerReinicio() {
+    if (!esAdmin) return;
+    if (!confirm("¿Recuperar las asistencias que se borraron? Las que hayas apuntado después se conservan.")) return;
+    Promise.all([copiaAsistenciasRef().get(), db.collection("asistencias").get()]).then(function(res) {
+        if (!res[0].exists) throw new Error("sin copia");
+        var dias = res[0].data().dias || {}, ahora = {};
+        res[1].forEach(function(doc) { ahora[doc.id] = doc.data(); });
+        return escribirEnLotes(Object.keys(dias).map(function(fecha) {
+            var actual = ahora[fecha] || {};
+            var datos = { fecha: fecha, registros: Object.assign({}, dias[fecha].registros, actual.registros || {}) };
+            if (dias[fecha].cerrado || actual.cerrado) datos.cerrado = true;
+            return function(lote) { lote.set(db.collection("asistencias").doc(fecha), datos); };
+        }));
+    }).then(function() {
+        cerrarModal("modalReinicio");
+        alert("Asistencias recuperadas.");
+    }).catch(function(err) {
+        console.error("Error al recuperar:", err);
+        alert("No se han podido recuperar. Comprueba tu conexión y prueba otra vez.");
+    }).then(cargarComponentesYAsistencia);
 }
 
 // ---------- Historial de un músico (solo Admin) ----------

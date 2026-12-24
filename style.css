@@ -934,10 +934,23 @@ body {
 
 .porcentaje.bajo { border-color: #ef4444; color: #fca5a5; }
 
+/* Reiniciar asistencias */
+.zona-reinicio { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }
+
+.btn-reinicio { padding: 10px 18px; background: none; border: 1px solid #ef4444; border-radius: 999px; color: #fca5a5; font-size: 0.95rem; cursor: pointer; }
+
+.titulo-reinicio { margin: 0 0 10px; color: #fca5a5; }
+
+.texto-reinicio { margin: 0 0 16px; color: #d3dcea; line-height: 1.45; }
+
+.btn-peligro { background: #dc2626; color: #fff; }
+
+.btn-deshacer { display: block; width: 100%; margin-top: 16px; padding: 11px; background: none; border: 1px solid #475672; border-radius: 8px; color: #cbd5e1; font-size: 0.92rem; cursor: pointer; }
+
 /* Pantallas completas: se desliza la página entera (ver pantallas.js) */
 body.con-pantalla { overflow: visible !important; overscroll-behavior-y: none; }
 
-html:has(body.con-pantalla) { overscroll-behavior-y: none; }
+html:has(body.con-pantalla) { overscroll-behavior-y: none; overflow-anchor: none; }
 
 body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(#toastHonor) { display: none !important; }
 

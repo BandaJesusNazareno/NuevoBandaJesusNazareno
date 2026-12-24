@@ -347,14 +347,35 @@ function picarAsegurarCodigo() {
     });
 }
 
-function picarCambiarActivo(activar) {
+// Los "No" automáticos empiezan en el primer acto que todavía no haya comenzado
+function picarDesde() {
     var hoy = fechaHoyLocal();
-    // Los "No" automáticos empiezan en el primer acto que todavía no haya comenzado
     var empezado = picarActos().some(function(ev) { return ev.fecha === hoy && picarInicio(ev) <= new Date(); });
     var manana = new Date();
     manana.setDate(manana.getDate() + 1);
+    return empezado ? picarFecha(manana) : hoy;
+}
+
+function picarPausar() {
+    picarSincronizando = true;
+    return function() { picarSincronizando = false; };
+}
+
+// Al reiniciar las asistencias se borran también los fichajes; si no, volverían a aparecer
+function picarOperacionesReinicio() {
+    return Promise.all([db.collection('fichajes').get(), picarLeerAjustes()]).then(function(res) {
+        var ops = [];
+        if (res[1] && res[1].activo) ops.push(function(lote) { lote.set(db.collection('ajustes').doc('picar'), { desde: picarDesde() }, { merge: true }); });
+        res[0].forEach(function(doc) {
+            if (doc.id !== 'copia-asistencias') ops.push(function(lote) { lote.delete(db.collection('fichajes').doc(doc.id)); });
+        });
+        return ops;
+    });
+}
+
+function picarCambiarActivo(activar) {
     picarAsegurarCodigo().then(function() {
-        return picarGuardarAjustes(activar ? { activo: true, desde: empezado ? picarFecha(manana) : hoy } : { activo: false });
+        return picarGuardarAjustes(activar ? { activo: true, desde: picarDesde() } : { activo: false });
     }).then(function() {
         return db.collection('ajustes').doc('publico').set({ picarActivo: activar }, { merge: true });
     }).then(picarPintarAdmin).catch(picarErrorAdmin);

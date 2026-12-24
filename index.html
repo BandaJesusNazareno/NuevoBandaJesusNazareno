@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=452">
+    <link rel="stylesheet" href="style.css?v=453">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -470,6 +470,10 @@
                 <div id="listaBateriaAsistencia"></div>
             </div>
 
+            <div class="admin-only zona-reinicio" style="display: none;">
+                <button type="button" class="btn-reinicio" onclick="abrirReinicio()">🔄 Reiniciar asistencias</button>
+            </div>
+
             <div style="margin-top: 30px; text-align: center;">
                 <button type="button" class="btn-accion-principal" onclick="cerrarModalAsistencia()" style="width: 100%; padding: 12px;">⬅ Volver a la Agenda</button>
             </div>
@@ -498,12 +502,29 @@
         </div>
     </div>
 
+    <!-- Modal: reiniciar todas las asistencias (solo Admin) -->
+    <div id="modalReinicio" class="modal modal-top">
+        <form id="formReinicio" class="modal-contenido modal-sm" onsubmit="reiniciarAsistencias(event)" autocomplete="off">
+            <h3 class="titulo-reinicio">⚠️ Reiniciar asistencias</h3>
+            <p id="textoReinicio" class="texto-reinicio"></p>
+            <div class="form-group">
+                <label for="confirmarReinicio">Para confirmar, escribe <strong>reiniciar</strong></label>
+                <input type="text" id="confirmarReinicio" autocapitalize="none" autocorrect="off" spellcheck="false" oninput="comprobarReinicio()">
+            </div>
+            <div class="modal-botones">
+                <button type="button" class="btn-secundario" onclick="cerrarModal('modalReinicio')">Cancelar</button>
+                <button type="submit" id="btnConfirmarReinicio" class="btn-principal btn-peligro" disabled>Reiniciar</button>
+            </div>
+            <button type="button" id="btnDeshacerReinicio" class="btn-deshacer" style="display: none;" onclick="deshacerReinicio()"></button>
+        </form>
+    </div>
+
     <!-- Mensaje flotante temporal (Toast) para Músico de Honor -->
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=452"></script>
-    <script src="pantallas.js?v=452"></script>
-    <script src="picar.js?v=452"></script>
+    <script src="app.js?v=453"></script>
+    <script src="pantallas.js?v=453"></script>
+    <script src="picar.js?v=453"></script>
 </body>
 </html>
