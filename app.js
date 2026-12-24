@@ -980,6 +980,23 @@ function toggleMusicoHonor(idComp, estadoActual) {
     });
 }
 
+// Porcentaje de asistencia de un músico, contando solo los días en que se le marcó Sí o No
+function etiquetaPorcentaje(statsPorTipo) {
+    var si = 0, no = 0;
+    Object.keys(statsPorTipo).forEach(function(tipo) {
+        si += statsPorTipo[tipo].asiste;
+        no += statsPorTipo[tipo].no;
+    });
+    var total = si + no;
+    if (!total) return '<span class="porcentaje">Sin datos</span>';
+
+    var pct = Math.round(si * 100 / total);
+    if (no && pct === 100) pct = 99; // 100 % solo si no tiene ninguna falta
+    if (si && pct === 0) pct = 1;
+    var nivel = pct >= 80 ? 'alto' : (pct >= 50 ? 'medio' : 'bajo');
+    return '<span class="porcentaje ' + nivel + '" title="Ha asistido a ' + si + ' de ' + total + '">' + pct + ' %</span>';
+}
+
 var numCargaAsistencia = 0;
 
 function cargarComponentesYAsistencia() {
@@ -1099,7 +1116,7 @@ function cargarComponentesYAsistencia() {
                             '<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">' +
                                 '<span style="' + estiloNombre + ' font-size: 0.95rem;">' + esc(comp.nombre) + iconoHonor + '</span>' +
                             '</div>' +
-                            '<div style="display: flex; flex-wrap: wrap; gap: 2px;">' + badgesHTML + '</div>' +
+                            '<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px;">' + etiquetaPorcentaje(tiposDelMusico) + badgesHTML + '</div>' +
                         '</div>' +
                         '<div class="acciones-asistencia" style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">';
 
