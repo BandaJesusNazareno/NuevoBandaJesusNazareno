@@ -285,7 +285,7 @@ auth.onAuthStateChanged(function(usuario) {
 
     actualizarVisibilidadAdmin();
     escucharEventos();
-    picarAlCambiarSesion();
+    if (window.picarAlCambiarSesion) picarAlCambiarSesion(); // si picar.js aún no ha cargado, lo hará él
     if (document.getElementById("modalAsistencia").style.display === "block") {
         cargarComponentesYAsistencia();
     }
@@ -565,6 +565,7 @@ function cargarProximosActos() {
 }
 
 var dejarDeEscucharEventos = null;
+var agendaCargada = false;
 
 function escucharEventos() {
     if (dejarDeEscucharEventos) dejarDeEscucharEventos();
@@ -576,7 +577,8 @@ function escucharEventos() {
             eventosMap[docSnapshot.id] = data;
         });
         pintarAgenda();
-        picarAlCargarAgenda();
+        agendaCargada = true;
+        if (window.picarAlCargarAgenda) picarAlCargarAgenda();
     }, function(err) {
         console.error("Error cargando la agenda:", err);
         var lista = document.getElementById("listaEventos");

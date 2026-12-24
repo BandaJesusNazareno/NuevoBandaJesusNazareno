@@ -577,3 +577,7 @@ document.addEventListener('visibilitychange', function() {
     if (document.hidden) { if (picarCamara) cerrarPicar(); }
     else picarSincronizar();
 });
+
+// La agenda o la sesión pueden haber llegado antes que este archivo
+if (esAdmin) picarAlCambiarSesion();
+if (agendaCargada) picarAlCargarAgenda();
