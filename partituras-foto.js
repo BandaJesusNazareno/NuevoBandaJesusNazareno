@@ -139,6 +139,42 @@ var PT_PREPARADAS = [{
     texto: '# Virgen del Mayor Dolor | Alberto Escámez | Abraham Gamboa |  | lento | 3 | C/ | -4 |  | exacta' + '\n' +
         'ff G2. G8. G16 / G2. G8. G16 / G8 r8 r4 G8 r8 r4 / G2. r4 / p G2. c8 c8 / G2. G8 G8 / G8 r8 G8 r8 sl / G2. r4 / ri "^ff" ff G4 G8 r8 r4 G4 / A4 A4 G4. r8 / G4 G8 r8 r4 G4 / A4 A4 G4. r8 / G2 G2 / G4 G4 G4 sl / G2 G4 G4 / 1a rf A2. r4 / 2a cf p A2. ff r4 / ri A4 A8. G16 A4 G4 / A2 G2 / A4 A8. G16 A4 A4 / G2. sl / G4 G8. A16 G4 A4 / G2. r4 / G4 G8. A16 G4 A4 / 1a rf A2. p r4 / 2a A2. r4 db / m8 / ri ff A4 A4 A4 A4 / A8 r8 A4 A4 sl / G4 G4 G4 G4 / G8 r8 G4 G8 G8 r4 / G4 G4 G4 G4 / G8 r8 G4 G8 G8 r4 / G4 G4 G4 G4 / rf G8 r8 G4 G8 A8 p r4 / ff A2~ A8t A8t A8t A8t A8t A8t / A2. sl / A2 A2 A2 r4 ab',
     dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Luz en tu mirada' },
+    texto: '# Luz en tu mirada | Abraham Gamboa |  | Archivo musical Niño Trieto | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'G4 G8t G8t G8t G4. / G4 G8t G8t G8t G4. / G4 G8t G8t G8t G4. / G4 G8t G8t G8t G8 / A2. / G2. sl / A2. / A2. / A4 A8. A16 A8 / A4 A8. A16 A8 / A4 A8. A16 A8 / G4 G8. G16 G8 sl / A2 A2 / G1 / A2 A2 / G1 / G4 G4 A2 / A4 A4 A2 sl / A4 A4 G2 / r2 / G4 G8t G8t G8t G4. / G4 G8t G8t G8t G4. / G4 G8t G8t G8t G4. / G4 G8t G8t G8t G8 sl / r2 / A4 A8. A16 A4 / m28 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Réquiem' },
+    texto: '# Réquiem | Bienvenido Puelles | Abraham Gamboa | 2024 | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'pp r1 / m4 / G2 A2 / ff G2. r4 / A2 A4.. A16 / A2 A2 sl / G2 G2 / A2 A2 / G2 G2 / A2 A2 / G2 G2 / A2. r4 sl / pp G2< G2 / A2 ff A4| A4 / G2 G2 / A4 A8. A16 A4 A8 r8 / pp G2< G2 / A2 ff A4| A4 sl / G2 G2 / A2. r4 / G4 G8. G16 G4 G4 / A2 A2 / G4 G8. G16 G4 G4 / A2. r4 sl / G4 G8. G16 G4 G4 / A2 A2 / G4 G8. G16 G4 G4 / A2. r4 / r1 / r2. ff G4 sl / A2 A4 G4 / G2 A8 r8 G4 / A2 A4 G4 / G2. G4 / G2 A2 / G2. G4 sl / A2 A4 G4 / G2 A2~ / A4 r4 pp A2 / A4.. A16 G2~ / G4 r4 G2 / G2 A2~ sl / A4 r4 A2~ / A4 r4 ff A2~> / A2. r4| ab',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Siete Palabras' },
+    texto: '# Siete Palabras | Luis Alfonso Miraut | Abraham Gamboa | Marcha procesional para Cornetas y Tambores | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'bi f A2. r4 / G2. A8. A16 / G8 r8 r4 r2 / A2~ A8 r8 r4 / G2. A8. A16 / G8 r8 r2 r8. G16 sl / A2. A8. A16 / G2. G8. G16 / G8 r8 r4 G8 r8 r4 / A4 A8. A16 A8 r8 r4 / ri A8- A8~- A8- G8 A8 r8 r4 / A8- A8~- A8- G8 A8 r8 r4 sl / A8- A8~- A8- A8 A4 G4 / A8- A8~- A8- A8 A4 A4 / G8- G8~- G8- A8 G8 r8 r4 / G8- G8~- G8- G8 G8 r8 r4 / G8- G8~- G8- A8 G8 r8 r4 / G8- G8~- G8- A8 G8 r8 r4 sl / G8- G8~- G8- A8 G4 A4 / G8- G8~- G8- A8 G4 G4 / 1a rf A8- A8~- A8- G8 A8 r8 p r4 / 2a cf A8- A8~- A8- G8 A8 r8 r4 / m7 / f r1 sl / A8 r8 A2 r4 / A8 r8 A2 r4 / A8 r8 A2 r4 / G8 G16 A16 G8 G16 A16 G8 G16 A16 G8 G8 / A8 r8 A2 r4 / A8 r8 A2 r4 sl / A8 r8 A2 r4 / A2. r4 / A8t A8t A8t A8t A8t A8t G8 G8 r4 / A8t A8t A8t A8t A8t A8t G8 r8 r4 / A8t A8t A8t A8t A8t A8t G8t G8t G8t G8t G8t G8t / A4 A8. A16 "Fine" A4 r4',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Stabat Mater' },
+    texto: '# Stabat Mater | Zoltan Kodaly | Rev. Abraham Gamboa Reina | Revisión Julio 2024 | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'p A2 A2 / G2 G2 / A2 "^DO" c2 / "DO" G2 "RÉ" A2 / G2 G2 sl / "RÉ" A2 "RÉ" A2 / "^RÉ" d2 "^RÉ" d2 / G4 A4 G2 / "^DO" f c2 "RÉ" A2 / "DO" G2 "RÉ" A2 sl / G2 A2 / G1 / A2 G2 / A2 G2 / A2 G2 sl / rf A2. r4 / p A2< G2 / A2 G2 / A2 G2 / A2.| r4',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Marcha Real' },
+    texto: '# Marcha Real |  |  | Propiedad de la Banda de Cornetas y Tambores Jesús Nazareno de Sevilla | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'ff A2 A4 A4 / A4 A8. A16 A4 r4 / 1a A2 A2 / rf A4 A8. A16 A4 r4 sl / 2a A2 A2 / cf A4 A8. A16 A4 pp r4 / A2 A2 / A1 sl / A2 A2 / A4 A4 A4 f A4 / ff A2 A4 A4 / A4 A8. A16 A2 sl / A2 A2 / A4 A8. A16 A4 r4 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Jesús el Cautivo' },
+    texto: '# Jesús el Cautivo | Pascual Zueco Ramos | Abraham Gamboa |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'bi fff r1 / ri A2. r4 / A2 G4.. r8 / A2. r4 sl / A2 G4.. r8 / "RE" d2. r4 / A2. r4 / G8 r8 r4 A8 r8 r4 db sl / 1a rf A16 r16 G16 G16 G8 G8 G8 G8 G8 G8 / A2. r4 / ri "^3" r8T "^3" A8T A8T A8t A8t A8t A4 A4 / A2 A4 A4 sl / G2. r4 / "^3" r8T "^3" G8T G8T G8t G8t A8t G2 / G2 G2 / 1a rf A2. r4 sl / A4 G8. G16 A16 r8 r4 / ff G4 r4 G4 r4 / G4 r4 G4 r4 / A4 r4 A4 r4 sl / G4 r4 G4 r4 / pp A4 r4 A4 r4 / G4 r4 G4 r4 / A4 r4 G4 r4 sl / G4 r4 G4 r4 / p G8 r8 G8 r8 r4 G4 / G8 r8 G8 r8 r4 G4 / A8 r8 r4 A8 r8 G4 sl / G8 r8 r4 G8 r8 r4 / A2 A2 / G2 G2 / A2 A2 sl / G2. fff r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / A4 A8. A16 A4 A4 sl / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / G4 G8. G16 G4 G4 sl / A2. fff G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 G8t G8t G8t A8 ff r8 G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 r2. / A4 A8. A16 A4 r4 bf',
+    dudas: []
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
