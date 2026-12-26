@@ -118,6 +118,7 @@ function ptFotoNota(x) {
     if (x.t) n.t = 1; else if (q) n.q = q;
     if (PT_MATICES.indexOf(x.dn) !== -1) n.dn = x.dn;
     if (x.ca) n.ca = 1;
+    ['cr', 'dm', 'rg'].forEach(function(s) { if (x[s]) n[s] = 1; });
     if (n.p === 'r') return n;
     if (/^[A-G][1-7]$/.test(x.p2) && x.p2 !== n.p) n.p2 = x.p2;
     if (['#', 'b', 'n'].indexOf(x.a) !== -1) n.a = x.a;

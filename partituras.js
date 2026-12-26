@@ -3,7 +3,7 @@
 // =========================================================
 // Cada voz es una lista de notas:
 //   { p: 'C5' o 'r' (silencio), p2: segunda nota a la vez, d: 1|2|4|8|16|32, q: 1, 2 o 3 puntillos, t: tresillo, cp: silencio hasta el final del compás, a: alteración,
-//     lg: ligada a la siguiente, si/sf: empieza/acaba ligadura, ac, st, ca: signos, dn: matiz,
+//     lg: ligada a la siguiente, si/sf: empieza/acaba ligadura, ac, st, ca: signos, dn: matiz, cr/dm: empieza a crecer/disminuir, rg: acaba el regulador,
 //     ri/rf: repetición, c1/c2: casilla de 1ª o 2ª }
 // Los compases no se guardan: se calculan al dibujar.
 var PT_REDONDA = 192; // para que quepan justos puntillos y tresillos
@@ -87,7 +87,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
     var s = 'X:1\nM:' + m.compas + '\nL:1/32\n' + (papel ? '' : 'Q:1/4=' + m.tempo + '\n') + 'K:' + m.tono + '\n' +
         (papel ? 'V:1 name="' + voz.nombre.toUpperCase().replace(/["\\]/g, '') + '"\n' : '');
     var largo = function(u) { return u % 6 ? (u / 3) + '/2' : (u === 6 ? '' : String(u / 6)); };
-    var enTresillo = 0;
+    var enTresillo = 0, regulador = '';
 
     r.compases.forEach(function(c, k) {
         var notas = c.piezas.map(function(p) { return voz.notas[p.i]; });
@@ -107,6 +107,8 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
                 if (n.ac) s += '!>!';
                 if (n.st) s += '.';
                 if (n.ca) s += '!fermata!';
+                if (regulador && (n.rg || n.cr || n.dm)) { s += '!' + regulador + ')!'; regulador = ''; }
+                if (n.cr || n.dm) { regulador = n.cr ? '<' : '>'; s += '!' + regulador + '(!'; }
                 if (n.si) s += '(';
             }
             s += (n.p === 'r' ? 'z' : n.p2 ? '[' + ptAltura(n.p, p.primera ? n.a : '') + ptAltura(n.p2) + ']' : ptAltura(n.p, p.primera ? n.a : '')) + largo(p.u);
@@ -352,6 +354,8 @@ function ptSigno(s) {
     if (n[s]) delete n[s]; else n[s] = 1;
     if (s === 'c1') delete n.c2;
     if (s === 'c2') delete n.c1;
+    if (s === 'cr') delete n.dm;
+    if (s === 'dm') delete n.cr;
     ptTrasCambio();
 }
 function ptMatiz(v) {
@@ -693,6 +697,7 @@ function ptPintarMandos() {
     if (pt.signos) {
         html += '<div class="pt-signos">' + b('&gt; Acento', "ptSigno('ac')", act.ac) + b('· Picado', "ptSigno('st')", act.st) + b('Calderón', "ptSigno('ca')", act.ca) +
             b('Unir con la siguiente', "ptSigno('lg')", act.lg) + b('( Empieza ligadura', "ptSigno('si')", act.si) + b('Acaba ligadura )', "ptSigno('sf')", act.sf) +
+            b('&lt; Crecer', "ptSigno('cr')", act.cr) + b('Disminuir &gt;', "ptSigno('dm')", act.dm) + b('Acaba regulador', "ptSigno('rg')", act.rg) +
             b('|: Empieza repetición', "ptSigno('ri')", act.ri) + b('Acaba repetición :|', "ptSigno('rf')", act.rf) + b('1ª vez', "ptSigno('c1')", act.c1) + b('2ª vez', "ptSigno('c2')", act.c2) +
             '<label>Matiz <select onchange="ptMatiz(this.value)">' + ptOpciones([['', '—']].concat(PT_MATICES), act.dn || '') + '</select></label></div>';
     }
