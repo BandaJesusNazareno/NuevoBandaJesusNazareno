@@ -567,7 +567,8 @@ function ptBuscar() {
         if (x.m.tipo !== pt.tipo) return;
         if (q && normalizarClaseTipo((x.m.titulo || '') + ' ' + (x.m.autor || '')).indexOf(q) === -1) return;
         var k = PT_VOCES.indexOf(pt.miVoz), escrita = x.m.voces[k].notas.length > 0;
-        if (!escrita && !esAdmin) return;
+        // Cada marcha sale solo en las voces que tiene escritas. Si aún no tiene ninguna, el administrador la ve en todas para no perderla
+        if (!escrita && !(esAdmin && x.m.voces.every(function(v) { return !v.notas.length; }))) return;
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'pt-ficha' + (escrita ? '' : ' pt-vacia');
@@ -576,7 +577,7 @@ function ptBuscar() {
         caja.appendChild(b);
     });
     if (!caja.children.length) {
-        caja.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>' + (q ? 'No hay ninguna con ese nombre' : 'Aún no hay marchas aquí') + '</h3><p>' + (q ? '' : esAdmin ? 'Pulsa «+ Nueva marcha» para escribir la primera.' : 'Cuando se añadan, saldrán en este apartado.') + '</p></div>';
+        caja.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>' + (q ? 'No hay ninguna con ese nombre' : 'Aún no hay marchas en esta voz') + '</h3><p>' + (q ? '' : esAdmin ? 'Para añadir esta voz a una marcha que ya tienes, ábrela en otra voz y pulsa «Editar». Si es nueva, pulsa «+ Nueva marcha».' : 'Cuando se añadan, saldrán en este apartado.') + '</p></div>';
     }
 }
 
