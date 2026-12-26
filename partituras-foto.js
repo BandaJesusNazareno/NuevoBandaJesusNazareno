@@ -97,6 +97,48 @@ var PT_PREPARADAS = [{
     texto: '# El Señor |  |  | A los Padres, en especial a Jorge, mi padre. Y a la memoria de Manolo y Fernando, padres de Atonio y Miguel. | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
         'bi ff A8. A16 A2 / A8. A16 A2 / pp G2 G2 / A2. / ff A8. A16 A2 / A8. A16 A2 sl / pp G2 G2 / A2. db / ff G2 A2 / A8 r8 / G2 A2 / sl / A2 G4 G4 / A2. r4 / A4 r4 A4 r4 / A4 r4 A4 r4 / r4 r4 A2 / A4 G2 sl / r4 r4 A2 / A4 G4 "^V" A2 / G2 A2 / A8 r8 / G2 A2 / A2. sl / A8. A16 A2 / A8. A16 A2 / G2 G2 / A2. / A8. A16 A2 / A8. A16 A2 sl / G2 G2 / A2. / G2 A2 / A8 r8 / G2 A2 / A4 A8. A16 A4 sl / / x2 "Fine" x2 bf',
     dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'La Expiración' },
+    texto: '# La Expiración | A. Escamez | Abraham Gamboa | Marcha Lenta para Cornetas Y Tambores | lento | 3 | C/ | -4 |  | exacta' + '\n' +
+        'fff G2. r4 / G2. r4 / G8 r8 r4 G8 r8 r4 / G2. r4 / ppp G2 G2 sl / G2 A2 / A2 A2 / 1a rf G2. r4 / 2a cf G4 G8. G16 G8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 sl / A4 A8t A8t A8t A8 r8 r4 / A4 A8t A8t A8t A8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 / G2 G2 / A2 A2 sl / A2 A2 / 1a rf G2. r4 / 2a cf A4 A8. A16 A4 r4 / ri m7 / ff r1 sl / ri A8 r8 r4 A8 r8 r4 / G8. A16 G2 r4 / G8 r8 r4 G8 r8 r4 / 1a rf G4 A2 pp r4 / 2a cf G8. A16 A2 ff r4 sl / A4 A4 A2 / G4 G4 G2 / G2 G2 / A4 A8. A16 A8 r8 r4 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'La Lanzada' },
+    texto: '# La Lanzada | Ramon Montoya | Abraham Gamboa |  | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'ff G2~ G4 r4 / A2~ A4 r4 / G4 A4 c4 A4 sl / G4. G16 G16 G8 r8 r4 / A2~ A4 r4 / G2~ G4 r4 sl / G4 G4 G4 A4 / A4. A16 A16 A8 r8 r4 / pp A2 A4 G4 sl / A1 / A2 A2 / G2. r4 sl / G2 G2 / G1 / G2 G2 sl / A2. r4 / ri ff A2 G8 r8 A4 / G2 A8 r8 G4 sl / A2 G4 A4 / G2~ G4 pp r4 / G2 A8 r8 G4 sl / A2 G8 r8 A4 / 1a G2 A4 G4 / G2. r4 sl / 2a G2 A4< G4| / cf A2. r4 / m8 sl / ff A2~ A4 r4 / A2~ A4 r4 / A8. A16 A8. A16 A+c4 A+c4 sl / G8. A16 G8. A16 G8 r8 r4 / p G2~ G4 r4 / G2~ G4 r4 sl / G8 r16 G16 G8 r16 G16 G4 G4 / G8 r16 G16 G8 r16 G16 A8 r8 r4 / ff A4 A8 G8 A4 A8 G8 sl / A4 A4 A4 A4 / A2~ A4 A4 / G2~ G4 r4 sl / pp G8 r8 G8 r8 G8 r8 G8 r8 / G4< G4 G4 G4| / ff G2~ G4 G4 sl / A8 r8 r8 A16 A16 A8- A8- A8- A8 / A8 A8 r8 A16 A16 A8- A8- A8- A8 / G8 G8 r8 G16 G16 G8t G8t G8t G8t G8t G8t sl / A4 A8. A16 A4 r4 ab',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'La Soleá' },
+    texto: '# La Soleá |  | Abraham Gamboa Reina |  | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'bk f A2~ A8 r8 A4 / A2 G8 r8 r4 / A4 A4 A4 A4 / G4 G8t G8t G8t G8 r8 / G2. r4 sl / G2. r4 / G4 G8. G16 G4 G4 / 1a rf A4 A8t A8t A8t A8 r8 r4 / 2a cf A4 A8t A8t A8t A8 r8 r4 / m7 sl / r1 / f A4.. G16 A8 r8 G8 r8 / A4.. G16 A8 r8 G8 r8 / G2. A4 / G8 r8 A4 G8 r8 r8 G8 sl / G8 r8 r8 G16 G16 G8t G8t G8t G8t G8t G8t / A4 A8. A16 A8 "^Fine" r8 r4 ab',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Luna de Triana' },
+    texto: '# Luna de Triana | Francisco Japon | Abraham Gamboa | Marcha Procesional Cornetas y Tambores | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'm8 / r1 / G2 p "^3" G4T "^3" G4T / "^3" G4T A2 A2 sl / G2 A2 / G2. r4 / G2 mf "^3" G4T "^3" G4T "^3" G4T / A2 A2 sl / G2 A2 / G2. r4 / G8 G8 f r4 G2 / A8 A8 r4 A2 sl / A2 A2 / G4. A8 G4 r4 / G8 G8 r4 G2 / A8 A8 r4 A2 sl / A2 A4 A4 / G2. r4 / m7 / r1 sl / "^3" r8T "^3" G8T G8T G2. / "^3" r8T "^3" A8T A8T A2. / "^3" r8T "^3" G8T G8T G4 "^3" r8T "^3" A8T A8T A4 / "^3" r8T "^3" G8T G8T G2. sl / "^3" r8T "^3" G8T G8T G2. / "^3" r8T "^3" A8T A8T A2. / f G4 A4 G4 G4 / A2. r4 sl / r4 A4 G2 / A2. r4 / r4 A4 G2 / A2. r4 sl / r2 G2 / A2. r4 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Virgen de la Paloma' },
+    texto: '# Virgen de la Paloma |  | Abraham Gamboa |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'G2. G8. G16 / G2. G8. G16 / G8 r8 r4 A8 r8 r4 / G2. r4 / G2. G8. G16 sl / G2. G8. G16 / G8 r8 r4 G8 r8 r4 / G4 G8. G16 G8 r8 r4 / pp G4 G8t G8t G8t G8 r8 r4 / A4 A8t A8t A8t A8 r8 r4 sl / G4 G8t G8t G8t G4 r4 / G4 G8. G16 G8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 / A4 A8t A8t A8t A8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 sl / ff A4 A8. A16 A8 r8 r4 / m10 / ff r1 / A4 A8. A16 A8 r8 r4 / A4 A8 r8 r4 A4 sl / G4 G8. G16 G8 r8 r4 / G4 G8 r8 r4 A4 / G4 G8. G16 G8 r8 r4 / G4 G8. G16 G4 G4 / A2. r4 sl / pp r1 / A8 r8 A8 r16 A16 A8 r8 r4 / A8 r8 A8 r8 r4 A4 / G8 r8 G8 r16 G16 G8 r8 r4 / G8 r8 G8 r8 r4 A4 sl / G8 r8 G8 r16 G16 G8 r8 r4 / G8 r8 G8 r16 G16 G8 r8 G4 / A2. r4 / A2. r4 / A2. r4 sl / G2. r4 / G2. r4 / G8 r8 r4 G8 r8 G8 r8 / G8 r8 r2. / G8 r8 r4 G4 G4 sl / A4 A8. A16 A4 r4',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Virgen de los Dolores' },
+    texto: '# Virgen de los Dolores | A. Escamez | Abraham Gamboa | Arreglos para Jesus Nazareno Sevilla | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 r4 G8 r8 r4 / G2. r4 / G2. G8t G8t G8t sl / G2. G8t G8t G8t / G8 r8 r4 G8 r8 r4 / G2. r4 bg / p A4 A8t A8t A8t A8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 sl / G4 G8t G8t G8t G8 r8 r4 / A4 A8. A16 A8 r8 r4 / A2 A4 A4 / G2. r4 / 1a G2. r4 sl / rf G2. r4 / 2a G2. r4 / cf A4 A8. A16 A4 r4 / m7 / f r1 sl / ri A2 A4 A4 / A2 A8 r8 r4 / A2 A4 A4 / G2. r4 / G2 G4 G4 sl / G2. r4 / G2 G4 G4 / 1a rf A2. pp r4 / 2a cf A2. f r4 / A8 r8 r8 A16 A16 A8 r8 A16 A16 sl / A8 r8 r8 A16 A16 A8t A8t A8t A8t A8t A8t / A4 A4 G8 r8 G4 / A4 A8. A16 A4 r4 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Virgen del Mayor Dolor' },
+    texto: '# Virgen del Mayor Dolor | Alberto Escámez | Abraham Gamboa |  | lento | 3 | C/ | -4 |  | exacta' + '\n' +
+        'ff G2. G8. G16 / G2. G8. G16 / G8 r8 r4 G8 r8 r4 / G2. r4 / p G2. c8 c8 / G2. G8 G8 / G8 r8 G8 r8 sl / G2. r4 / ri "^ff" ff G4 G8 r8 r4 G4 / A4 A4 G4. r8 / G4 G8 r8 r4 G4 / A4 A4 G4. r8 / G2 G2 / G4 G4 G4 sl / G2 G4 G4 / 1a rf A2. r4 / 2a cf p A2. ff r4 / ri A4 A8. G16 A4 G4 / A2 G2 / A4 A8. G16 A4 A4 / G2. sl / G4 G8. A16 G4 A4 / G2. r4 / G4 G8. A16 G4 A4 / 1a rf A2. p r4 / 2a A2. r4 db / m8 / ri ff A4 A4 A4 A4 / A8 r8 A4 A4 sl / G4 G4 G4 G4 / G8 r8 G4 G8 G8 r4 / G4 G4 G4 G4 / G8 r8 G4 G8 G8 r4 / G4 G4 G4 G4 / rf G8 r8 G4 G8 A8 p r4 / ff A2~ A8t A8t A8t A8t A8t A8t / A2. sl / A2 A2 A2 r4 ab',
+    dudas: []
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
@@ -254,9 +296,9 @@ function ptFotoPreparada(i) {
 // Mayúscula: de Do a Si centrales; minúscula: la octava de arriba; ' sube otra y , baja. Delante, ^ _ = para las alteraciones. G+c4: dos notas a la vez.
 // Detrás: . puntillo, t tresillo, ~ unida, < crece, > disminuye, | acaba regulador, ( ) ligadura, ! acento, * picado, @ calderón.
 // Sueltos: matices (pp, ff...), ri y rf (repetición), 1a y 2a (casillas).
-// Si la primera línea acaba en «| exacta», no se completa ni se corrige nada. Entonces valen también: compás C, sin velocidad, compases vacíos,
+// Si la primera línea acaba en «| exacta», no se completa ni se corrige nada. Entonces valen también: compás C o C/ (partido), sin velocidad, compases vacíos,
 // T (tresillo sin el 3), x4 (hueco que no se ve), m25 (silencio de 25 compases) y, sueltos, sl (fin de pentagrama), bf (barra final), fin (pone FIN), cf (acaba la casilla),
-// ab (sin barra al acabar) bi (doble barra al empezar), db (acaba en doble barra), bg (acaba en barra gruesa y fina) y "TEXTO" debajo de la nota siguiente ("^TEXTO" encima). Una nota con - detrás sigue unida a la siguiente.
+// ab (sin barra al acabar) bi (doble barra al empezar), bk (barra gruesa y fina al empezar), db (acaba en doble barra), bg (acaba en barra gruesa y fina) y "TEXTO" debajo de la nota siguiente ("^TEXTO" encima). Una nota con - detrás sigue unida a la siguiente.
 function ptPegarNota(t) {
     var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})([tT]?)([~<>|()!*@-]*)$/.exec(t);
     if (!x) return null;
@@ -278,7 +320,7 @@ function ptPegarNota(t) {
 function ptPegarLeer(texto) {
     return texto.split(/^\s*#/m).slice(1).map(function(bloque) {
         var corte = bloque.indexOf('\n'), d = bloque.slice(0, corte < 0 ? undefined : corte).split('|').map(function(x) { return x.trim(); }), fallos = [];
-        var tono = PT_FOTO_TONOS[+d[7]], voz = +d[5] - 2, exacta = d[9] === 'exacta', comoC = exacta && d[6] === 'C';
+        var tono = PT_FOTO_TONOS[+d[7]], voz = +d[5] - 2, exacta = d[9] === 'exacta', comoC = exacta && { C: 1, 'C/': 2 }[d[6]];
         if (comoC) d[6] = '4/4';
         if (!d[0]) fallos.push('falta el título');
         if (['ordinario', 'lento'].indexOf(d[4]) === -1 || !PT_VOCES[voz] || PT_COMPASES.indexOf(d[6]) === -1 || !tono) fallos.push('la primera línea no está completa');
@@ -288,7 +330,7 @@ function ptPegarLeer(texto) {
                 if (!t) return;
                 if (t === 'ri' || t === 'rf') o[t] = 1;
                 else if (t === '1a' || t === '2a') o.casilla = +t[0];
-                else if (exacta && ['sl', 'bf', 'fin', 'ab', 'cf', 'bi', 'db', 'bg'].indexOf(t) !== -1) o[t] = 1;
+                else if (exacta && ['sl', 'bf', 'fin', 'ab', 'cf', 'bi', 'bk', 'db', 'bg'].indexOf(t) !== -1) o[t] = 1;
                 else if (exacta && /^"[^"]+"$/.test(t)) texto = t.slice(1, -1);
                 else if (PT_MATICES.indexOf(t) !== -1) matiz = t;
                 else {
@@ -305,13 +347,13 @@ function ptPegarLeer(texto) {
         });
         var m = { titulo: ptFotoTexto(d[0], 120), tipo: d[4], subtitulo: ptFotoTexto(d[3], 160), autor: ptFotoTexto(d[1], 120), arreglos: ptFotoTexto(d[2], 160), compas: d[6], tempo: Math.max(30, Math.min(220, +d[8] || 90)), tono: tono, anacrusa: 0,
             voces: PT_VOCES.map(function(n) { return { nombre: n, notas: [] }; }) };
-        if (comoC) m.cc = 1;
+        if (comoC) m.cc = comoC;
         if (exacta && !d[8]) { m.tempo = d[4] === 'lento' ? 65 : 110; m.sinTempo = 1; }
         if (!fallos.length && exacta) {
             compases.forEach(function(c) {
                 var suyas = c.notas.length ? c.notas : [{ p: 'r', d: 1, oc: 1 }], fin = suyas[suyas.length - 1];
                 if (c.ri) suyas[0].ri = 1;
-                if (c.bi) suyas[0].bi = 1;
+                if (c.bi || c.bk) suyas[0].bi = c.bk ? 2 : 1;
                 if (c.casilla) suyas[0]['c' + c.casilla] = 1;
                 ['rf', 'sl', 'bf', 'fin', 'cf', 'db', 'bg'].forEach(function(s) { if (c[s]) fin[s] = 1; });
                 if (!c.ab) fin.fc = 1;

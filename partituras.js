@@ -9,7 +9,7 @@
 //     fc: aquí acaba el compás, cuadre o no, sl: aquí acaba el pentagrama en la hoja, bf: barra final, fin: pone FIN,
 //     oc: hueco que no se ve, mr: compases de silencio juntos, sn: tresillo sin el 3 escrito, ub: la barra de corcheas sigue,
 //     cf: aquí acaba la casilla, tx: texto escrito a mano debajo (encima si empieza por ^),
-//     bi: doble barra al empezar, db: el compás acaba en doble barra, bg: acaba en barra gruesa y fina
+//     bi: doble barra al empezar (2 = gruesa y fina), db: el compás acaba en doble barra, bg: acaba en barra gruesa y fina
 // y en la marcha, cc: compás escrito como C, sinTempo: la velocidad no viene en la hoja
 var PT_REDONDA = 192; // para que quepan justos puntillos y tresillos
 var PT_VALORES = [192, 144, 96, 72, 48, 36, 24, 18, 12, 9, 6];
@@ -107,7 +107,7 @@ function ptAltura(p, a) {
 
 function ptAbc(m, voz, porLinea, paraEditar, papel) {
     var r = ptRepartir(voz.notas, m), mapa = [];
-    var s = 'X:1\nM:' + (m.cc ? 'C' : m.compas) + '\nL:1/32\n' + (papel || m.sinTempo ? '' : 'Q:1/4=' + m.tempo + '\n') + 'K:' + m.tono + '\n' +
+    var s = 'X:1\nM:' + (m.cc ? (m.cc === 2 ? 'C|' : 'C') : m.compas) + '\nL:1/32\n' + (papel || m.sinTempo ? '' : 'Q:1/4=' + m.tempo + '\n') + 'K:' + m.tono + '\n' +
         (papel ? 'V:1 name="' + voz.nombre.toUpperCase().replace(/["\\]/g, '') + '"\n' : '');
     var largo = function(u) { return u % 6 ? (u / 3) + '/2' : (u === 6 ? '' : String(u / 6)); };
     var enTresillo = 0, regulador = '';
@@ -133,7 +133,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
         }
         var notas = c.piezas.map(function(p) { return voz.notas[p.i]; });
         var tiene = function(x) { return notas.some(function(n) { return n[x]; }); };
-        if (tiene('bi')) s += '||';
+        if (tiene('bi')) s += notas[0].bi === 2 ? '[|' : '||';
         if (tiene('ri')) s += '|:';
         if (tiene('c1')) s += '[1 ';
         else if (tiene('c2')) s += '[2 ';
@@ -172,7 +172,9 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
             PT_VALORES.forEach(function(v) { while (f >= v) { s += 'x' + largo(v); f -= v; } });
         }
         var final = k === r.compases.length - 1 && !paraEditar;
-        if (r.exacta) s += tiene('rf') ? ':|' : tiene('bf') || tiene('fin') ? '|]' : tiene('db') ? '||' : tiene('bg') ? '[|' : c.lleno ? (tiene('cf') ? '[|]|' : '|') : '';
+        // Una repetición que empieza justo detrás ya cierra la casilla
+        var sigueRep = r.compases[k + 1] && r.compases[k + 1].piezas.some(function(p) { return voz.notas[p.i].ri; });
+        if (r.exacta) s += tiene('rf') ? ':|' : tiene('bf') || tiene('fin') ? '|]' : tiene('db') ? '||' : tiene('bg') ? '[|' : c.lleno ? (tiene('cf') ? (sigueRep ? '' : '[|]|') : '|') : '';
         else s += tiene('rf') ? ':|' : (final ? '|]' : '|');
         // Sin número de compases por línea se usan los pentagramas de la hoja
         if (porLinea ? vistos % porLinea === 0 : tiene('sl')) s += '\n';
