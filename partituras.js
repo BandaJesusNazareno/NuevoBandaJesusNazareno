@@ -8,7 +8,8 @@
 // Los compases no se guardan: se calculan al dibujar. Salvo en las copias exactas de una hoja, que llevan sus barras:
 //     fc: aquí acaba el compás, cuadre o no, sl: aquí acaba el pentagrama en la hoja, bf: barra final, fin: pone FIN,
 //     oc: hueco que no se ve, mr: compases de silencio juntos, sn: tresillo sin el 3 escrito, ub: la barra de corcheas sigue,
-//     cf: aquí acaba la casilla, tx: texto escrito a mano debajo
+//     cf: aquí acaba la casilla, tx: texto escrito a mano debajo (encima si empieza por ^),
+//     bi: doble barra al empezar, db: el compás acaba en doble barra, bg: acaba en barra gruesa y fina
 // y en la marcha, cc: compás escrito como C, sinTempo: la velocidad no viene en la hoja
 var PT_REDONDA = 192; // para que quepan justos puntillos y tresillos
 var PT_VALORES = [192, 144, 96, 72, 48, 36, 24, 18, 12, 9, 6];
@@ -132,6 +133,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
         }
         var notas = c.piezas.map(function(p) { return voz.notas[p.i]; });
         var tiene = function(x) { return notas.some(function(n) { return n[x]; }); };
+        if (tiene('bi')) s += '||';
         if (tiene('ri')) s += '|:';
         if (tiene('c1')) s += '[1 ';
         else if (tiene('c2')) s += '[2 ';
@@ -143,7 +145,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
                 s += enTresillo === 3 ? '(3' : '(3:2:' + enTresillo;
             }
             if (n.fin) s += '"_FIN"';
-            if (n.tx) s += '"_' + String(n.tx).replace(/["\\\n]/g, '') + '"';
+            if (n.tx) s += (n.tx[0] === '^' ? '"' : '"_') + String(n.tx).replace(/["\\\n]/g, '') + '"';
             if (p.primera) {
                 if (n.dn) s += '!' + n.dn + '!';
                 if (n.ac) s += '!>!';
@@ -170,7 +172,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
             PT_VALORES.forEach(function(v) { while (f >= v) { s += 'x' + largo(v); f -= v; } });
         }
         var final = k === r.compases.length - 1 && !paraEditar;
-        if (r.exacta) s += tiene('rf') ? ':|' : tiene('bf') || tiene('fin') ? '|]' : c.lleno ? (tiene('cf') ? '[|]|' : '|') : '';
+        if (r.exacta) s += tiene('rf') ? ':|' : tiene('bf') || tiene('fin') ? '|]' : tiene('db') ? '||' : tiene('bg') ? '[|' : c.lleno ? (tiene('cf') ? '[|]|' : '|') : '';
         else s += tiene('rf') ? ':|' : (final ? '|]' : '|');
         // Sin número de compases por línea se usan los pentagramas de la hoja
         if (porLinea ? vistos % porLinea === 0 : tiene('sl')) s += '\n';

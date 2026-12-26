@@ -73,6 +73,30 @@ var PT_PREPARADAS = [{
     texto: '# Duerme mi niño | Abraham Gamboa Reina |  | Obra dedicada a lo mas importante, los niños. Y contra el maltrato infantil. | lento | 3 | C | -4 |  | exacta' + '\n' +
         'fff d4 A4 A4 A4 / A2. r8 / d4 A4 A4 A4 / fff A1 sl / fff A4 A4 d4 A4 / A4 A4 d4 A4 / d1 / rf A2 r8 / fff A8 A8 r8 A8. r8 G8 r8 A8 sl / ri fff A2. r4 / r8 A8 A8 r8 A8 r8 G8 r8 / A1 / A8 A8. A4 G4 A4 / A8 A8. A4 G4 A4 sl / A2 A2 / A2 / rf / / A4 A4 A4 r4 sl / A4 A4 A4 r4 / A2. A4 / A2 r8 / pp A2 r4 / A2 sl / A2 A2 / A2 / fff d4 A4 A4 A4 / / d4 A4 A4 A4 / sl / fff A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 / A1 / A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 / A4 A8. A16 A4 / m4 bf',
     dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'La Dolorosa' },
+    texto: '# La Dolorosa | Alberto Escámez López | Abraham Gamboa |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'r1 / ri A2~ A8 r8 r4 / A2~ A8 r8 r4 / A4 G4 A4 A4 sl / G8 r8 G8t G8t G8t G8 r8 r4 / G2~ G8- A8- G8- A8 / G2~ G8- A8- G8- A8 / G4 A4 G4 A4 sl / 1a rf A2~ A8 r8 r4 / 2a cf A2~ A8 r8 r4 / m8 / A2~ A8- G8- A8- G8 sl / A2~ A8- G8- A8- A8 / G2~ G8- A8- G8- A8 / G2. r4 / G8 r8 r8 G16 G16 G8 r8 r8 G16 G16 sl / G4 G4 G8 r8 r8 G16 G16 / G4 G4 A4 G4 / A4 A8. A16 A8 r8 r4 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Genesaret' },
+    texto: '# Genesaret |  |  |  | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'ff G2~ G4 r4 / A2~ A4 r4 / p G4 A2 A4 sl / G4 G4 A4 G4 / r2 fff A8 A8 / r2 A8 A8 sl / G2 G4 A4 / ff A8 A8 / A8 A8 sl / A1 / A2 A2 / G2. r4 sl / G2~ G4 r4 / A2~ A4 r4 / m2 sl / ri pp A2 r4 A4 / G2 r4 G4 / A2 r4 A4 sl / G2~ G4 p r4 / G2 r4 G4 / A2 G4 A4 sl / 1a G2. / rf ff A8 A8 / 2a cf ff A8 A8 sl / "P∕FF" A2 G2 / A2. r4 / A2 G2 sl / A2. / G2 A2 / A2 G2 sl / / G2. bg / sl / A2~ A4 r4 / A2~ A4 r4 / A2 G2 sl / A4 A8. A16 A4 / m15 ab',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'Evocación' },
+    texto: '# Evocación | Alberto Escámez | Para Jesus Nazareno de Abraham Gamboa | Marcha procesional para Cornetas y Tambores | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'bi G2. r4 / G2. r4 / G8 r4. G8 r4. / G2. r4 / m4 sl / ff G4 G8. G16 G4 G4 / G8 r8 r8 G16 G16 G4t G4t G4t / G2. r4 / m5 / ri ff G4 G8. G16 G8 r8 r4 sl / A4 A8 A8 A8 r8 r4 / A8 r8 r4 G8 r8 r4 / G4 G4 G8 r8 r4 / G4 G8. G16 G8 r8 r4 / A4 A8 A8 A8 r8 r4 sl / 1a A8 r8 r4 G8 r8 r4 / rf G4 G4 G8 r8 r4 / 2a cf A8 r8 r4 G8 r8 r4 / A4 G4 A8 r8 r4 / ff A2 A4 A4 sl / G2. r4 / G2 G4 G4 / G2. r4 / p A2 A4 A4 / G2. r4 sl / G2 G4 G4 / A4 A8. A16 A8 r8 r4 / m12 / ff G2. A4 / A8 r8 r8. A16 A4 A4 sl / G4 G8. A16 G4 G4 / G2. r4 / G2. A4 / A8 r8 r8. A16 A4 A4 / G8 r8 r8. G16 G4 G4 sl / A8 r8 r8. A16 A4 A4 / A2. "^Fine" r4 bf / m10 bf',
+    dudas: []
+}, {
+    voz: 1, tipo: 'lento', cambia: 1,
+    leida: { titulo: 'El Señor' },
+    texto: '# El Señor |  |  | A los Padres, en especial a Jorge, mi padre. Y a la memoria de Manolo y Fernando, padres de Atonio y Miguel. | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'bi ff A8. A16 A2 / A8. A16 A2 / pp G2 G2 / A2. / ff A8. A16 A2 / A8. A16 A2 sl / pp G2 G2 / A2. db / ff G2 A2 / A8 r8 / G2 A2 / sl / A2 G4 G4 / A2. r4 / A4 r4 A4 r4 / A4 r4 A4 r4 / r4 r4 A2 / A4 G2 sl / r4 r4 A2 / A4 G4 "^V" A2 / G2 A2 / A8 r8 / G2 A2 / A2. sl / A8. A16 A2 / A8. A16 A2 / G2 G2 / A2. / A8. A16 A2 / A8. A16 A2 sl / G2 G2 / A2. / G2 A2 / A8 r8 / G2 A2 / A4 A8. A16 A4 sl / / x2 "Fine" x2 bf',
+    dudas: []
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
@@ -232,7 +256,7 @@ function ptFotoPreparada(i) {
 // Sueltos: matices (pp, ff...), ri y rf (repetición), 1a y 2a (casillas).
 // Si la primera línea acaba en «| exacta», no se completa ni se corrige nada. Entonces valen también: compás C, sin velocidad, compases vacíos,
 // T (tresillo sin el 3), x4 (hueco que no se ve), m25 (silencio de 25 compases) y, sueltos, sl (fin de pentagrama), bf (barra final), fin (pone FIN), cf (acaba la casilla),
-// ab (sin barra al acabar) y "TEXTO" debajo de la nota siguiente. Una nota con - detrás sigue unida a la siguiente.
+// ab (sin barra al acabar) bi (doble barra al empezar), db (acaba en doble barra), bg (acaba en barra gruesa y fina) y "TEXTO" debajo de la nota siguiente ("^TEXTO" encima). Una nota con - detrás sigue unida a la siguiente.
 function ptPegarNota(t) {
     var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})([tT]?)([~<>|()!*@-]*)$/.exec(t);
     if (!x) return null;
@@ -264,7 +288,7 @@ function ptPegarLeer(texto) {
                 if (!t) return;
                 if (t === 'ri' || t === 'rf') o[t] = 1;
                 else if (t === '1a' || t === '2a') o.casilla = +t[0];
-                else if (exacta && ['sl', 'bf', 'fin', 'ab', 'cf'].indexOf(t) !== -1) o[t] = 1;
+                else if (exacta && ['sl', 'bf', 'fin', 'ab', 'cf', 'bi', 'db', 'bg'].indexOf(t) !== -1) o[t] = 1;
                 else if (exacta && /^"[^"]+"$/.test(t)) texto = t.slice(1, -1);
                 else if (PT_MATICES.indexOf(t) !== -1) matiz = t;
                 else {
@@ -287,8 +311,9 @@ function ptPegarLeer(texto) {
             compases.forEach(function(c) {
                 var suyas = c.notas.length ? c.notas : [{ p: 'r', d: 1, oc: 1 }], fin = suyas[suyas.length - 1];
                 if (c.ri) suyas[0].ri = 1;
+                if (c.bi) suyas[0].bi = 1;
                 if (c.casilla) suyas[0]['c' + c.casilla] = 1;
-                ['rf', 'sl', 'bf', 'fin', 'cf'].forEach(function(s) { if (c[s]) fin[s] = 1; });
+                ['rf', 'sl', 'bf', 'fin', 'cf', 'db', 'bg'].forEach(function(s) { if (c[s]) fin[s] = 1; });
                 if (!c.ab) fin.fc = 1;
                 m.voces[voz].notas = m.voces[voz].notas.concat(suyas);
             });
