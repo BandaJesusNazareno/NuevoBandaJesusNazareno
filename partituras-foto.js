@@ -225,9 +225,24 @@ function ptFotoIntento(c, partes, k) {
     return modelo.generateContent([PT_FOTO_PETICION].concat(partes)).then(function(r) { return JSON.parse(r.response.text()); });
 }
 
+// Compases que no suman lo que deben. No cuentan el primero (puede ser anacrusa) ni el último
+function ptFotoFallos(leida) {
+    if (!leida || leida.error || !Array.isArray(leida.compases) || !leida.compases.length) return 1000;
+    if (PT_COMPASES.indexOf(leida.compas) === -1) return 0;
+    var total = ptCompas({ compas: leida.compas }).total;
+    return leida.compases.filter(function(c, k) {
+        var notas = (c && Array.isArray(c.notas) ? c.notas : []).map(ptFotoNota);
+        if (!notas.length || notas.length === 1 && notas[0].p === 'r' && notas[0].d === 1) return false;
+        var suma = notas.reduce(function(s, n) { return s + ptDuracion(n); }, 0);
+        return suma > total + 0.01 || k > 0 && k < leida.compases.length - 1 && suma < total - 0.01;
+    }).length;
+}
+
+// Vale la primera lectura en la que cuadran todos los compases; si ninguna cuadra, la que menos falle
 function ptFotoPedir(c, partes) {
     return new Promise(function(ok, mal) {
-        var lanzados = 0, fallidos = 0, reloj = null, hecho = false, tope = setTimeout(function() { acabar(mal, { aviso: 'Google está tardando demasiado en contestar.' }); }, PT_FOTO_TOPE);
+        var lanzados = 0, terminados = 0, reloj = null, hecho = false, mejor = null, ultimoError = null;
+        var tope = setTimeout(rendirse, PT_FOTO_TOPE);
         function acabar(f, x) {
             if (hecho) return;
             hecho = true;
@@ -236,14 +251,32 @@ function ptFotoPedir(c, partes) {
             document.removeEventListener('visibilitychange', volver);
             f(x);
         }
+        function rendirse() {
+            if (mejor) acabar(ok, mejor.leida);
+            else acabar(mal, ultimoError || { aviso: 'Google está tardando demasiado en contestar.' });
+        }
+        function seguir() {
+            terminados++;
+            if (terminados === PT_FOTO_MODELOS.length) rendirse();
+            else if (terminados === lanzados) lanzar();
+        }
         function lanzar() {
             clearTimeout(reloj);
             if (hecho || lanzados >= PT_FOTO_MODELOS.length) return;
-            ptFotoIntento(c, partes, lanzados++).then(function(x) { acabar(ok, x); }, function(err) {
+            ptFotoIntento(c, partes, lanzados++).then(function(leida) {
+                var fallos = ptFotoFallos(leida);
+                if (!fallos) return acabar(ok, leida);
+                if (!mejor) {
+                    // Ya hay algo que enseñar: por otra lectura se espera un minuto como mucho
+                    clearTimeout(tope);
+                    tope = setTimeout(rendirse, Math.min(PT_FOTO_TOPE, 60000));
+                }
+                if (!mejor || fallos < mejor.fallos) mejor = { leida: leida, fallos: fallos };
+                seguir();
+            }).catch(function(err) {
                 console.warn('Intento de lectura fallido:', err);
-                fallidos++;
-                if (fallidos === PT_FOTO_MODELOS.length) acabar(mal, err);
-                else if (fallidos === lanzados) lanzar();
+                ultimoError = err;
+                seguir();
             });
             reloj = setTimeout(lanzar, PT_FOTO_ESPERA);
         }
@@ -273,10 +306,10 @@ function ptFotoLeer(archivos, nueva) {
     }
     function leer() {
         var inicio = Date.now();
-        aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p>Suele tardar menos de un minuto.</p></div>';
+        aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p>Suele tardar alrededor de un minuto.</p></div>';
         reloj = setInterval(function() {
             var s = Math.round((Date.now() - inicio) / 1000);
-            aviso.querySelector('p').textContent = s + ' segundos. ' + (s < 45 ? 'Suele tardar menos de un minuto.' : 'Está tardando más de lo normal; se está probando otra vez.') + ' No salgas de la aplicación.';
+            aviso.querySelector('p').textContent = s + ' segundos. ' + (s < 45 ? 'Suele tardar alrededor de un minuto.' : 'Se está leyendo otra vez para asegurar.') + ' No salgas de la aplicación.';
         }, 1000);
         (blobs ? Promise.resolve(blobs) : Promise.all(archivos.map(ptFotoReducir))).then(function(b) {
             blobs = b;
