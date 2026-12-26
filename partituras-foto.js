@@ -175,6 +175,24 @@ var PT_PREPARADAS = [{
     texto: '# Jesús el Cautivo | Pascual Zueco Ramos | Abraham Gamboa |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
         'bi fff r1 / ri A2. r4 / A2 G4.. r8 / A2. r4 sl / A2 G4.. r8 / "RE" d2. r4 / A2. r4 / G8 r8 r4 A8 r8 r4 db sl / 1a rf A16 r16 G16 G16 G8 G8 G8 G8 G8 G8 / A2. r4 / ri "^3" r8T "^3" A8T A8T A8t A8t A8t A4 A4 / A2 A4 A4 sl / G2. r4 / "^3" r8T "^3" G8T G8T G8t G8t A8t G2 / G2 G2 / 1a rf A2. r4 sl / A4 G8. G16 A16 r8 r4 / ff G4 r4 G4 r4 / G4 r4 G4 r4 / A4 r4 A4 r4 sl / G4 r4 G4 r4 / pp A4 r4 A4 r4 / G4 r4 G4 r4 / A4 r4 G4 r4 sl / G4 r4 G4 r4 / p G8 r8 G8 r8 r4 G4 / G8 r8 G8 r8 r4 G4 / A8 r8 r4 A8 r8 G4 sl / G8 r8 r4 G8 r8 r4 / A2 A2 / G2 G2 / A2 A2 sl / G2. fff r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / A4 A8. A16 A4 A4 sl / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / G4 G8. G16 G4 G4 sl / A2. fff G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 G8t G8t G8t A8 ff r8 G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 r2. / A4 A8. A16 A4 r4 bf',
     dudas: []
+}, {
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'Mi Banda' },
+    texto: '# Mi Banda | Abraham Gamboa |  | Archivo musical Niño Trieto. A la Banda de Sevilla que lleva el nombre de Dios | ordinario | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'A2. / A4 r4 A4 r4 / A2. / A4 r4 A4 r4 / A2. / d4 A2 G4 sl / G4 A2 / d2 d4 d4 / A2. / A2 "^3" G4T "^3" A4T r4T / r4 r4 r4 G4 / A2 sl / d2 A2 / A2. / G8 A4 A8 G2 / A4 r4 A4 r4 / G8 A4 A8 G2 / A4 r4 A4 r4 sl / A4 A8. A16 A4 / / pp A2 r4 r4 / A4 A4 G4 G4 / A2 r4 r4 / fff A8. A8. A8._ G8.- G8. G16 sl / A2. / A2. A16 A16 A16 A16 / G2. G16 G16 G16 G16 / G8 r4 r4 r4 r4 / G8 r4 r4 r4 r4 / A2. sl / G2 A2 / G4 A4 G4 A4 / G8. A8. G8._ A8.- G8._ A8 / G8_ A8 / G2. / A2.',
+    dudas: []
+}, {
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'Llegan los de Sevilla Eterna' },
+    texto: '# Llegan los de Sevilla Eterna | Abraham Gamboa Reina |  | Marcha de ordinario propia para Jesús Nazareno de Sevilla | ordinario | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'r1 / ri / fff A2 A2 / A8 r8 A8 r8 A8 r8 A8 r8 / rf A2 A2 / ri A2 A2 sl / A8 G8- A8 r8 A8 G8- A8 r8 / A2 A2 / A8 G8- A8 r8 A8 G8- A8 r8 / A2 A2 / A2 A2 / A2 A2 sl / rf A2 A2 / ri fff A2 A2 / / A2 G2 / rf A2. / ab',
+    dudas: []
+}, {
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'La vida es un carnaval' },
+    texto: '# La vida es un carnaval |  | Abraham Gamboa | (Celia Cruz). Marcha ordinaria para cornetas y tambores | ordinario | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'r1 / r1 / ff A2 A2 / A2 A2 / A4 / A2 A2 sl / A2 A2 / A2 A2 / A2 A2 / A4 r2. / ri A2. A4 / A2. A4 sl / A2. A4 / rf G2 G2 / ri ppp A2. / A2. / rf m2 / m18 ab',
+    dudas: []
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
@@ -334,9 +352,9 @@ function ptFotoPreparada(i) {
 // Sueltos: matices (pp, ff...), ri y rf (repetición), 1a y 2a (casillas).
 // Si la primera línea acaba en «| exacta», no se completa ni se corrige nada. Entonces valen también: compás C o C/ (partido), sin velocidad, compases vacíos,
 // T (tresillo sin el 3), x4 (hueco que no se ve), m25 (silencio de 25 compases) y, sueltos, sl (fin de pentagrama), bf (barra final), fin (pone FIN), cf (acaba la casilla),
-// ab (sin barra al acabar) bi (doble barra al empezar), bk (barra gruesa y fina al empezar), db (acaba en doble barra), bg (acaba en barra gruesa y fina) y "TEXTO" debajo de la nota siguiente ("^TEXTO" encima). Una nota con - detrás sigue unida a la siguiente.
+// ab (sin barra al acabar) bi (doble barra al empezar), bk (barra gruesa y fina al empezar), db (acaba en doble barra), bg (acaba en barra gruesa y fina) y "TEXTO" debajo de la nota siguiente ("^TEXTO" encima). Una nota con - detrás sigue unida a la siguiente; con _ se corta la barra.
 function ptPegarNota(t) {
-    var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})([tT]?)([~<>|()!*@-]*)$/.exec(t);
+    var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})([tT]?)([~<>|()!*@_-]*)$/.exec(t);
     if (!x) return null;
     var altura = function(a) {
         var o = a[0] === a[0].toUpperCase() ? 4 : 5;
@@ -349,7 +367,7 @@ function ptPegarNota(t) {
     if (x[5]) n.q = x[5].length;
     if (x[6]) n.t = 1;
     if (x[6] === 'T') n.sn = 1;
-    x[7].split('').forEach(function(c) { if (c) n[{ '~': 'lg', '<': 'cr', '>': 'dm', '|': 'rg', '(': 'si', ')': 'sf', '!': 'ac', '*': 'st', '@': 'ca', '-': 'ub' }[c]] = 1; });
+    x[7].split('').forEach(function(c) { if (c) n[{ '~': 'lg', '<': 'cr', '>': 'dm', '|': 'rg', '(': 'si', ')': 'sf', '!': 'ac', '*': 'st', '@': 'ca', '-': 'ub', _: 'cb' }[c]] = 1; });
     return n;
 }
 

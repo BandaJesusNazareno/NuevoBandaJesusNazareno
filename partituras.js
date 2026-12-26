@@ -7,7 +7,7 @@
 //     ri/rf: repetición, c1/c2: casilla de 1ª o 2ª }
 // Los compases no se guardan: se calculan al dibujar. Salvo en las copias exactas de una hoja, que llevan sus barras:
 //     fc: aquí acaba el compás, cuadre o no, sl: aquí acaba el pentagrama en la hoja, bf: barra final, fin: pone FIN,
-//     oc: hueco que no se ve, mr: compases de silencio juntos, sn: tresillo sin el 3 escrito, ub: la barra de corcheas sigue,
+//     oc: hueco que no se ve, mr: compases de silencio juntos, sn: tresillo sin el 3 escrito, ub: la barra de corcheas sigue, cb: se corta aquí,
 //     cf: aquí acaba la casilla, tx: texto escrito a mano debajo (encima si empieza por ^),
 //     bi: doble barra al empezar (2 = gruesa y fina), db: el compás acaba en doble barra, bg: acaba en barra gruesa y fina
 // y en la marcha, cc: compás escrito como C, sinTempo: la velocidad no viene en la hoja
@@ -164,7 +164,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
             var fin = p.ini + p.dur;
             var sigue = c.piezas[j + 1] && voz.notas[c.piezas[j + 1].i];
             // Un silencio corta la barra que une las corcheas
-            if (!n.ub && (p.u >= 48 || n.p === 'r' && !n.t || sigue && sigue.p === 'r' && !sigue.t || Math.abs(fin / r.medida.pulso - Math.round(fin / r.medida.pulso)) < 0.001)) s += ' ';
+            if (n.cb || !n.ub && (p.u >= 48 || n.p === 'r' && !n.t || sigue && sigue.p === 'r' && !sigue.t || Math.abs(fin / r.medida.pulso - Math.round(fin / r.medida.pulso)) < 0.001)) s += ' ';
         });
         if (!c.lleno && c.falta > 0) {
             // Hueco invisible hasta completar el compás
