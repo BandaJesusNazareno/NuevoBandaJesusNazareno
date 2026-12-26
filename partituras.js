@@ -501,6 +501,7 @@ function ptBotonEscuchar() {
 function ptPinta(html) { ptEl('contenidoPartituras').innerHTML = html; }
 
 function abrirPartituras() {
+    pt.buscar = '';
     mirarVersion();
     ptEl('modalPartituras').style.display = 'block';
     ptLista();
@@ -520,6 +521,9 @@ function ptSalirSeguro() {
     return true;
 }
 
+// Por orden alfabético, sin contar comillas ni espacios del principio
+function ptOrdenTitulo(x) { return String(x.m.titulo || '').replace(/^[^0-9A-Za-zÀ-ÿ]+/, ''); }
+
 function ptLista() {
     pt.m = null; pt.id = null; pt.editando = false; pt.dibujo = null;
     ptFotoOlvidar();
@@ -528,7 +532,7 @@ function ptLista() {
     Promise.all([ptAcceso().then(function() { return db.collection('partituras').get(); }), picarCargarScript('abcjs.js')]).then(function(r) {
         pt.lista = [];
         r[0].forEach(function(d) { pt.lista.push({ id: d.id, m: d.data() }); });
-        pt.lista.sort(function(a, b) { return String(a.m.titulo).localeCompare(String(b.m.titulo), 'es'); });
+        pt.lista.sort(function(a, b) { return ptOrdenTitulo(a).localeCompare(ptOrdenTitulo(b), 'es', { sensitivity: 'base', numeric: true }); });
         if (!pt.m) ptPintarLista();
     }).catch(function(err) {
         console.error('Error cargando las partituras:', err);
@@ -549,7 +553,7 @@ function ptPintarLista() {
         '<div class="historial-pestanas pt-tipos">' + PT_TIPOS.map(function(t) { return pestana(t[1], t[0] === pt.tipo, "pt.tipo = '" + t[0] + "'; ptPintarLista()"); }).join('') + '</div>' +
         (borrador ? '<button type="button" class="pt-borrador" onclick="ptRecuperar()">↩️ Seguir con «' + esc(borrador.m.titulo || 'sin título') + '», que no se guardó</button>' : '') +
         (esAdmin ? '<div class="pt-arriba">' + picarBoton('📷 Nueva desde una foto', 'ptFotoElegir(true)') + picarBoton('+ Nueva marcha', 'ptNueva()', 'btn-secundario') + ptFotoPreparadas() + '</div>' : '') +
-        (pt.lista.length > 6 ? '<input type="text" class="picar-buscar" id="buscarPartitura" placeholder="🔍 Buscar por título o autor..." oninput="ptBuscar()">' : '') +
+        '<input type="search" class="picar-buscar" id="buscarPartitura" autocomplete="off" aria-label="Buscar marcha" placeholder="🔍 Buscar en ' + PT_TIPOS.filter(function(t) { return t[0] === pt.tipo; })[0][1] + '..." value="' + esc(pt.buscar || '') + '" oninput="ptBuscar()">' +
         '<div id="listaPartituras"></div>');
     ptBuscar();
 }
@@ -563,6 +567,7 @@ function ptElegirVoz(i) {
 function ptBuscar() {
     var caja = ptEl('listaPartituras'), buscar = ptEl('buscarPartitura');
     var q = buscar && buscar.value.trim() ? normalizarClaseTipo(buscar.value) : '';
+    pt.buscar = buscar ? buscar.value : ''; // se conserva al cambiar de voz o de apartado
     caja.innerHTML = '';
     pt.lista.forEach(function(x) {
         if (x.m.tipo !== pt.tipo) return;
