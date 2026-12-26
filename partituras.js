@@ -627,6 +627,7 @@ function ptPintarHoja() {
     html += '<div class="pt-imprimir-titulo"><h1>' + esc(m.titulo) + '</h1><p><span>' + esc(m.subtitulo) + '</span><span>' + esc(m.autor) + (m.arreglos ? '<br>Arreglos: ' + esc(m.arreglos) : '') + '</span></p></div>' +
         (pt.editando ? ptFotoPanel() : '') + '<div id="hojaPartitura" class="pt-hoja"></div>' +
         '<div class="pt-acciones"><button type="button" id="btnEscuchar" class="btn-accion-principal" onclick="ptEscuchar()">▶ Escuchar</button>' +
+        '<button type="button" class="btn-secundario" onclick="ptCompleta()">⛶ Pantalla completa</button>' +
         (m.voces.length > 1 ? '<label class="pt-todas"><input type="checkbox" id="todasLasVoces"> Todas las voces</label>' : '') +
         (pt.editando ? '<button type="button" class="btn-secundario" onclick="ptFotoElegir(false)">📷 Leer esta voz de una foto</button>' : '') + '</div>';
     if (pt.editando) {
@@ -749,12 +750,85 @@ function ptImprimir() {
     pt.dibujo = null;
     setTimeout(function() { window.print(); }, 60);
 }
+// ---------- Pantalla completa ----------
+// La partitura entera de una vez, tan grande como quepa. «Ampliar» la pone a lo ancho, para deslizar.
+var ptGrande = null;
+function ptCompleta() {
+    if (ptGrande || !ptVoz().notas.length) return;
+    ptParar();
+    var caja = document.createElement('div');
+    caja.className = 'pt-completa';
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-label', 'Partitura en pantalla completa');
+    caja.innerHTML = '<div class="pt-completa-barra"><strong>' + esc(pt.m.titulo || 'Sin título') + '<small>' + esc(ptVoz().nombre) + '</small></strong>' +
+        '<button type="button" id="ptAmpliar" onclick="ptCompletaAmpliar()">Ampliar</button><button type="button" id="ptCompletaCerrar" onclick="ptCompletaCerrar()">✕ Cerrar</button></div>' +
+        '<div class="pt-completa-hoja"><div></div></div>';
+    // Que el gesto contra la recarga de la página no impida deslizar aquí
+    caja.addEventListener('touchmove', function(e) { e.stopPropagation(); }, { passive: true });
+    document.body.appendChild(caja);
+    ptGrande = { caja: caja, ampliada: false, entro: false, luz: null };
+    try { history.pushState({ ptCompleta: 1 }, ''); } catch (err) {}
+    if (caja.requestFullscreen) caja.requestFullscreen().then(function() { if (ptGrande) ptGrande.entro = true; }).catch(function() {});
+    // La pantalla no se apaga mientras se toca
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l) { if (ptGrande && ptGrande.caja === caja) ptGrande.luz = l; else l.release(); }).catch(function() {});
+    ptCompletaDibujar();
+    ptEl('ptCompletaCerrar').focus({ preventScroll: true });
+}
+
+function ptCompletaDibujar() {
+    if (!ptGrande) return;
+    var marco = ptGrande.caja.querySelector('.pt-completa-hoja'), hoja = marco.firstChild, ancho = marco.clientWidth - 12, alto = marco.clientHeight - 8;
+    if (ancho < 50 || alto < 50) return;
+    var notas = ptVoz().notas, total = ptRepartir(notas, pt.m).compases.length, porCompas = 34 + 26 * notas.length / total, mejor = null;
+    function pinta(n, largo) {
+        ABCJS.renderAbc(hoja, ptAbc(pt.m, ptVoz(), n, false).abc, { staffwidth: largo, paddingleft: 4, paddingright: 4, paddingtop: 2, paddingbottom: 6, format: { stretchlast: 1 } });
+        var svg = hoja.querySelector('svg');
+        return { svg: svg, w: +svg.getAttribute('width'), h: +svg.getAttribute('height') };
+    }
+    if (ptGrande.ampliada) {
+        var e = Math.max(1.15, Math.min(1.7, ancho / 420)), n = Math.max(1, Math.floor((ancho / e - 60) / porCompas));
+        mejor = { n: n, largo: ancho / e - 8 };
+    } else {
+        for (var k = 1; k <= Math.min(total, 16); k++) {
+            var r = pinta(k, 60 + k * porCompas), escala = Math.min(ancho / r.w, alto / r.h, 2.6);
+            if (!mejor || escala > mejor.escala) mejor = { n: k, escala: escala, largo: ancho / escala - 8 };
+        }
+        // Si entera ya se lee bien, no hace falta ampliar
+        ptEl('ptAmpliar').hidden = mejor.escala >= 1.15;
+    }
+    var f = pinta(mejor.n, mejor.largo), s = ptGrande.ampliada ? ancho / f.w : Math.min(ancho / f.w, alto / f.h);
+    f.svg.setAttribute('viewBox', '0 0 ' + f.w + ' ' + f.h);
+    f.svg.setAttribute('width', f.w * s);
+    f.svg.setAttribute('height', f.h * s);
+    hoja.style.cssText = 'width:' + f.w * s + 'px;height:' + f.h * s + 'px';
+    marco.scrollTop = 0;
+}
+
+function ptCompletaAmpliar() {
+    ptGrande.ampliada = !ptGrande.ampliada;
+    ptEl('ptAmpliar').textContent = ptGrande.ampliada ? 'Ver entera' : 'Ampliar';
+    ptCompletaDibujar();
+}
+
+function ptCompletaCerrar(desdeAtras) {
+    if (!ptGrande) return;
+    var g = ptGrande;
+    ptGrande = null;
+    if (g.luz) g.luz.release().catch(function() {});
+    if (document.fullscreenElement) document.exitFullscreen().catch(function() {});
+    g.caja.remove();
+    if (desdeAtras !== true && history.state && history.state.ptCompleta) history.back();
+}
+window.addEventListener('popstate', function() { ptCompletaCerrar(true); });
+document.addEventListener('fullscreenchange', function() { if (ptGrande && ptGrande.entro && !document.fullscreenElement) ptCompletaCerrar(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') ptCompletaCerrar(); });
+
 window.addEventListener('afterprint', function() { if (pt.m) ptPintarHoja(); });
 
 var ptEspera = null;
 window.addEventListener('resize', function() {
     clearTimeout(ptEspera);
-    ptEspera = setTimeout(function() { if (pt.m && pt.dibujo && !pt.sonido) ptDibujar(); }, 200);
+    ptEspera = setTimeout(function() { ptCompletaDibujar(); if (pt.m && pt.dibujo && !pt.sonido) ptDibujar(); }, 200);
 });
 
 window.addEventListener('beforeunload', function(e) { if (pt.editando && pt.cambios) e.preventDefault(); });

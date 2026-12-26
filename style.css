@@ -1030,6 +1030,23 @@ body {
 
 .pt-imprimir-titulo { display: none; }
 
+/* Partitura en pantalla completa */
+.pt-completa { position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column; background: #fffdf6; color: #111; }
+
+.pt-completa-barra { display: flex; flex: none; align-items: center; gap: 8px; padding: calc(6px + env(safe-area-inset-top)) 10px 6px; background: #0a1426; color: #ffcf5e; }
+
+.pt-completa-barra strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.pt-completa-barra small { margin-left: 8px; color: #d3dcea; font-weight: 400; }
+
+.pt-completa-barra button { min-height: 44px; padding: 4px 12px; background: #10233f; border: 1px solid #b98a3c; border-radius: 9px; color: #fff6e2; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+
+.pt-completa-hoja { display: flex; flex: 1; min-height: 0; padding: 4px 6px; overflow: auto; overscroll-behavior: contain; }
+
+.pt-completa-hoja > div { flex: none; margin: auto; }
+
+.pt-completa-hoja svg { display: block; }
+
 /* Partituras leídas de una foto */
 .pt-foto { margin-bottom: 12px; padding: 10px 12px; background: #10233f; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 12px; color: #d3dcea; }
 
@@ -1114,7 +1131,7 @@ body.con-pantalla { overflow: visible !important; overscroll-behavior-y: none; }
 
 html:has(body.con-pantalla) { overscroll-behavior-y: none; overflow-anchor: none; }
 
-body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(#toastHonor) { display: none !important; }
+body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(.pt-completa):not(#toastHonor) { display: none !important; }
 
 .pantalla-completa.pantalla-activa { position: relative; height: auto; min-height: calc(100vh + 3px); overflow: visible; }
 
