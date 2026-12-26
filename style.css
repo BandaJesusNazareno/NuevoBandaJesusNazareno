@@ -1030,6 +1030,11 @@ body {
 
 .pt-imprimir-titulo { display: none; }
 
+/* Aviso de versión nueva */
+#avisoVersion { position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; z-index: 10005; width: max-content; max-width: calc(100% - 20px); min-height: 44px; padding: 8px 18px; transform: translateX(-50%); background: var(--oro); border: 1px solid #ffe08a; border-radius: 999px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6); color: #2b060c; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+
+body:has(#mandosPartitura) #avisoVersion { display: none; }
+
 /* Partitura en pantalla completa */
 .pt-completa { position: fixed; inset: 0; z-index: 10001; display: flex; flex-direction: column; background: #fffdf6; color: #111; }
 
@@ -1062,7 +1067,7 @@ body {
     body { background: #fff !important; }
     .pantalla-completa.pantalla-activa { background: #fff !important; padding: 0 !important; min-height: 0 !important; }
     .pantalla-completa-inner { max-width: none !important; padding: 0 !important; }
-    .pantalla-completa-header, .pt-foto, .pt-portada, .pt-voces, .pt-acciones, .modal, #toastHonor { display: none !important; }
+    .pantalla-completa-header, #avisoVersion, .pt-foto, .pt-portada, .pt-voces, .pt-acciones, .modal, #toastHonor { display: none !important; }
     .pt-hoja { padding: 0; background: #fff; border-radius: 0; overflow: visible; }
     .pt-imprimir-titulo { display: block; color: #000; }
     .pt-imprimir-titulo h1 { margin: 0 0 6px; font-size: 26pt; font-style: italic; text-align: center; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
@@ -1131,7 +1136,7 @@ body.con-pantalla { overflow: visible !important; overscroll-behavior-y: none; }
 
 html:has(body.con-pantalla) { overscroll-behavior-y: none; overflow-anchor: none; }
 
-body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(.pt-completa):not(#toastHonor) { display: none !important; }
+body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(.pt-completa):not(#toastHonor):not(#avisoVersion) { display: none !important; }
 
 .pantalla-completa.pantalla-activa { position: relative; height: auto; min-height: calc(100vh + 3px); overflow: visible; }
 

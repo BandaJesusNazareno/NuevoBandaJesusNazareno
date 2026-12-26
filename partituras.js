@@ -501,6 +501,7 @@ function ptBotonEscuchar() {
 function ptPinta(html) { ptEl('contenidoPartituras').innerHTML = html; }
 
 function abrirPartituras() {
+    mirarVersion();
     ptEl('modalPartituras').style.display = 'block';
     ptLista();
 }

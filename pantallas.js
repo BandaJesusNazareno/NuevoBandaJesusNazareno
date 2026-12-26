@@ -124,3 +124,29 @@ function cerrarMenu() {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') cerrarMenu();
 });
+
+// ---------- Aviso de versión nueva ----------
+// El móvil guarda la página unos minutos y a veces la deja abierta días. Si en internet hay otra más nueva, sale un botón para actualizar.
+(function() {
+    var mia = /[?&]v=(\d+)/.exec((document.querySelector('script[src*="pantallas.js"]') || {}).src || ''), ultima = 0;
+    if (!mia) return;
+    function mirar() {
+        if (document.hidden || Date.now() - ultima < 20000 || document.getElementById('avisoVersion')) return;
+        ultima = Date.now();
+        // «reload» renueva además la copia guardada: así, al actualizar, entra la nueva
+        fetch(location.pathname, { cache: 'reload' }).then(function(r) { return r.ok ? r.text() : ''; }).then(function(t) {
+            var nueva = /pantallas\.js\?v=(\d+)/.exec(t);
+            if (!nueva || +nueva[1] <= +mia[1] || document.getElementById('avisoVersion')) return;
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.id = 'avisoVersion';
+            b.textContent = '🔄 Actualizar la aplicación';
+            b.onclick = function() { location.reload(); };
+            document.body.appendChild(b);
+        }).catch(function() {});
+    }
+    document.addEventListener('visibilitychange', mirar);
+    window.addEventListener('pageshow', mirar);
+    setInterval(mirar, 120000);
+    window.mirarVersion = mirar;
+})();
