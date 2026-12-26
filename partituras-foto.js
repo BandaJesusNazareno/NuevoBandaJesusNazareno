@@ -7,9 +7,10 @@
 //   2. App Check: registrar la aplicación web con una clave de reCAPTCHA Enterprise para el dominio de la página.
 //   3. Pegar aquí esa clave de sitio. Es pública, no es una contraseña.
 var PT_FOTO_CLAVE = '6LdHclEuAAAAAO_NCh6rE1FZbwomQYVJ7fX4imQq';
-// Google deja a veces una petición colgada: si no contesta a tiempo se lanza el intento siguiente y vale el primero que responda
-var PT_FOTO_MODELOS = ['gemini-helium', 'gemini-helium', 'gemini-4-hydrogen'];
-var PT_FOTO_ESPERA = 40000, PT_FOTO_TOPE = 170000;
+// El plan gratuito da unas 20 lecturas al día por modelo y a ratos va muy lento. Por eso cada intento usa un modelo distinto:
+// el siguiente entra si el anterior falla, si ha gastado su cupo, si tarda más de un minuto o si algún compás no cuadra.
+var PT_FOTO_MODELOS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash'];
+var PT_FOTO_ESPERA = 60000, PT_FOTO_TOPE = 240000;
 var PT_FOTO_SDK = 'https://www.gstatic.com/firebasejs/13.5.0/';
 var PT_FOTO_TONOS = { '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A' };
 var PT_FOTO_ANACRUSAS = [12, 24, 36, 48, 72, 96];
@@ -42,7 +43,7 @@ var PT_PREPARADAS = [{
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
-    'Método: localiza clave, armadura y compás. En cada pentagrama cuenta las líneas divisorias. Para cada nota mira en qué línea o espacio está la cabeza (en clave de Sol las líneas son, de abajo arriba, E4 G4 B4 D5 F5 y los espacios F4 A4 C5 E5), si es hueca y cuántas barras o corchetes tiene. Comprueba que cada compás suma lo que debe. Si no, vuelve a mirar; si sigue sin cuadrar, deja lo que ves y anótalo en dudas.\n' +
+    'En clave de Sol las líneas son, de abajo arriba, E4 G4 B4 D5 F5 y los espacios F4 A4 C5 E5. Lee cada compás una sola vez, de izquierda a derecha, y respeta todas las líneas divisorias. No hagas cálculos ni repases: la aplicación comprueba después si cuadra.\n' +
     'Devuelve solo JSON con esta forma:\n' +
     '{"titulo":"","autor":"","arreglos":"","subtitulo":"","voz":3,"compas":"4/4","tempo":0,"armadura":0,"compases":[{"ri":1,"rf":1,"casilla":1,"notas":[{"p":"G4","d":4,"q":1,"t":1,"a":"#","lg":1,"si":1,"sf":1,"ac":1,"st":1,"ca":1,"dn":"ff"}]}],"dudas":["Compás 2: explicación breve en español"]}\n' +
     'voz: número de voz impreso, o 0 si no pone. tempo: negras por minuto si está impreso, o 0. armadura: sostenidos en positivo, bemoles en negativo.\n' +
@@ -81,8 +82,8 @@ function ptFotoNotas(leida, m, conDatos) {
         }
         if (!entero && Math.abs(suma - cabe) > 0.01) {
             var ultimo = k === compases.length - 1;
-            if (suma > cabe) dudas.push('Compás ' + (k + 1) + ': sobra tiempo. Corrígelo primero, porque mueve los siguientes.');
-            else if (!ultimo) {
+            if (suma > cabe && (cabe !== total || !ptFotoJusto(suma, total))) dudas.push('Compás ' + (k + 1) + ': sobra tiempo. Corrígelo primero, porque mueve los siguientes.');
+            else if (suma < cabe && !ultimo) {
                 // Se rellena para que los compases siguientes queden en su sitio
                 suyas.push({ p: 'r', d: 1, cp: 1 });
                 dudas.push('Compás ' + (k + 1) + ': faltaba tiempo y se ha rellenado con un silencio.');
@@ -190,7 +191,7 @@ function ptFotoElegir(nueva) {
 
 function ptFotoReducir(archivo) {
     return createImageBitmap(archivo, { imageOrientation: 'from-image' }).then(function(b) {
-        var k = Math.min(1, 2000 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+        var k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = document.createElement('canvas');
         c.width = Math.round(b.width * k);
         c.height = Math.round(b.height * k);
         c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
@@ -225,6 +226,9 @@ function ptFotoIntento(c, partes, k) {
     return modelo.generateContent([PT_FOTO_PETICION].concat(partes)).then(function(r) { return JSON.parse(r.response.text()); });
 }
 
+// Dos compases leídos como uno también valen: la aplicación los vuelve a separar
+function ptFotoJusto(suma, total) { return Math.abs(suma / total - Math.round(suma / total)) < 0.001; }
+
 // Compases que no suman lo que deben. No cuentan el primero (puede ser anacrusa) ni el último
 function ptFotoFallos(leida) {
     if (!leida || leida.error || !Array.isArray(leida.compases) || !leida.compases.length) return 1000;
@@ -234,7 +238,8 @@ function ptFotoFallos(leida) {
         var notas = (c && Array.isArray(c.notas) ? c.notas : []).map(ptFotoNota);
         if (!notas.length || notas.length === 1 && notas[0].p === 'r' && notas[0].d === 1) return false;
         var suma = notas.reduce(function(s, n) { return s + ptDuracion(n); }, 0);
-        return suma > total + 0.01 || k > 0 && k < leida.compases.length - 1 && suma < total - 0.01;
+        if (suma < total - 0.01) return k > 0 && k < leida.compases.length - 1;
+        return !ptFotoJusto(suma, total);
     }).length;
 }
 
@@ -306,10 +311,10 @@ function ptFotoLeer(archivos, nueva) {
     }
     function leer() {
         var inicio = Date.now();
-        aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p>Suele tardar alrededor de un minuto.</p></div>';
+        aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p>Suele tardar un minuto o menos.</p></div>';
         reloj = setInterval(function() {
             var s = Math.round((Date.now() - inicio) / 1000);
-            aviso.querySelector('p').textContent = s + ' segundos. ' + (s < 45 ? 'Suele tardar alrededor de un minuto.' : 'Se está leyendo otra vez para asegurar.') + ' No salgas de la aplicación.';
+            aviso.querySelector('p').textContent = s + ' segundos. ' + (s < 65 ? 'Suele tardar un minuto o menos.' : 'Google va lento ahora; puede llegar a 4 minutos.') + ' No salgas de la aplicación.';
         }, 1000);
         (blobs ? Promise.resolve(blobs) : Promise.all(archivos.map(ptFotoReducir))).then(function(b) {
             blobs = b;
@@ -324,7 +329,7 @@ function ptFotoLeer(archivos, nueva) {
         }).catch(function(err) {
             console.error('Error al leer la foto:', err);
             clearInterval(reloj);
-            var t = String(err && err.message || ''), texto = err && err.aviso || (/\b429\b/.test(t) ? 'Se ha llegado al límite gratuito de lecturas. Prueba más tarde.' :
+            var t = String(err && err.message || ''), texto = err && err.aviso || (/\b429\b/.test(t) ? 'Se han gastado las lecturas gratis de hoy. Mañana por la mañana vuelve a haber.' :
                 /app-?check|recaptcha|\b40[13]\b|api-not-enabled/i.test(t) ? 'Firebase no ha dado permiso para leer la foto.' :
                 /\b50\d\b/.test(t) ? 'El servicio de Google está saturado ahora mismo.' : 'No se ha podido leer la foto. Comprueba tu conexión.');
             var codigo = (t.match(/\[(\d{3})/) || [])[1];
