@@ -145,7 +145,8 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
                 s += enTresillo === 3 ? '(3' : '(3:2:' + enTresillo;
             }
             if (n.fin) s += '"_FIN"';
-            if (n.tx) s += (n.tx[0] === '^' ? '"' : '"_') + String(n.tx).replace(/["\\\n]/g, '') + '"';
+            // Los nombres de las notas escritos a mano no se enseñan, tampoco en las marchas ya guardadas
+            if (n.tx && !/^\^?(DO|R[EÉ]|MI|FA|SOL|LA|SI)$/i.test(n.tx)) s += (n.tx[0] === '^' ? '"' : '"_') + String(n.tx).replace(/["\\\n]/g, '') + '"';
             if (p.primera) {
                 if (n.dn) s += '!' + n.dn + '!';
                 if (n.ac) s += '!>!';

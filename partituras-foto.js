@@ -161,7 +161,7 @@ var PT_PREPARADAS = [{
     voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Stabat Mater' },
     texto: '# Stabat Mater | Zoltan Kodaly | Rev. Abraham Gamboa Reina | Revisión Julio 2024 | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
-        'p A2 A2 / G2 G2 / A2 "^DO" c2 / "DO" G2 "RÉ" A2 / G2 G2 sl / "RÉ" A2 "RÉ" A2 / "^RÉ" d2 "^RÉ" d2 / G4 A4 G2 / "^DO" f c2 "RÉ" A2 / "DO" G2 "RÉ" A2 sl / G2 A2 / G1 / A2 G2 / A2 G2 / A2 G2 sl / rf A2. r4 / p A2< G2 / A2 G2 / A2 G2 / A2.| r4',
+        'p A2 A2 / G2 G2 / A2 c2 / G2 A2 / G2 G2 sl / A2 A2 / d2 d2 / G4 A4 G2 / f c2 A2 / G2 A2 sl / G2 A2 / G1 / A2 G2 / A2 G2 / A2 G2 sl / rf A2. r4 / p A2< G2 / A2 G2 / A2 G2 / A2.| r4',
     dudas: []
 }, {
     voz: 1, tipo: 'lento', cambia: 1,
@@ -173,7 +173,7 @@ var PT_PREPARADAS = [{
     voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Jesús el Cautivo' },
     texto: '# Jesús el Cautivo | Pascual Zueco Ramos | Abraham Gamboa |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
-        'bi fff r1 / ri A2. r4 / A2 G4.. r8 / A2. r4 sl / A2 G4.. r8 / "RE" d2. r4 / A2. r4 / G8 r8 r4 A8 r8 r4 db sl / 1a rf A16 r16 G16 G16 G8 G8 G8 G8 G8 G8 / A2. r4 / ri "^3" r8T "^3" A8T A8T A8t A8t A8t A4 A4 / A2 A4 A4 sl / G2. r4 / "^3" r8T "^3" G8T G8T G8t G8t A8t G2 / G2 G2 / 1a rf A2. r4 sl / A4 G8. G16 A16 r8 r4 / ff G4 r4 G4 r4 / G4 r4 G4 r4 / A4 r4 A4 r4 sl / G4 r4 G4 r4 / pp A4 r4 A4 r4 / G4 r4 G4 r4 / A4 r4 G4 r4 sl / G4 r4 G4 r4 / p G8 r8 G8 r8 r4 G4 / G8 r8 G8 r8 r4 G4 / A8 r8 r4 A8 r8 G4 sl / G8 r8 r4 G8 r8 r4 / A2 A2 / G2 G2 / A2 A2 sl / G2. fff r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / A4 A8. A16 A4 A4 sl / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / G4 G8. G16 G4 G4 sl / A2. fff G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 G8t G8t G8t A8 ff r8 G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 r2. / A4 A8. A16 A4 r4 bf',
+        'bi fff r1 / ri A2. r4 / A2 G4.. r8 / A2. r4 sl / A2 G4.. r8 / d2. r4 / A2. r4 / G8 r8 r4 A8 r8 r4 db sl / 1a rf A16 r16 G16 G16 G8 G8 G8 G8 G8 G8 / A2. r4 / ri "^3" r8T "^3" A8T A8T A8t A8t A8t A4 A4 / A2 A4 A4 sl / G2. r4 / "^3" r8T "^3" G8T G8T G8t G8t A8t G2 / G2 G2 / 1a rf A2. r4 sl / A4 G8. G16 A16 r8 r4 / ff G4 r4 G4 r4 / G4 r4 G4 r4 / A4 r4 A4 r4 sl / G4 r4 G4 r4 / pp A4 r4 A4 r4 / G4 r4 G4 r4 / A4 r4 G4 r4 sl / G4 r4 G4 r4 / p G8 r8 G8 r8 r4 G4 / G8 r8 G8 r8 r4 G4 / A8 r8 r4 A8 r8 G4 sl / G8 r8 r4 G8 r8 r4 / A2 A2 / G2 G2 / A2 A2 sl / G2. fff r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / "^3" r8T "^3" A8T A8T A8t A8t A8t A8 r8 r4 / A4 A8. A16 A4 A4 sl / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / "^3" r8T "^3" G8T G8T G8t G8t G8t G8 r4. / G4 G8. G16 G4 G4 sl / A2. fff G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 G8t G8t G8t A8 ff r8 G8t G8t G8t / G2. G8t G8t G8t / G2. G8t G8t G8t / G8 r8 G8t G8t G8t G8 r8 G8t G8t G8t sl / A8 r8 r2. / A4 A8. A16 A4 r4 bf',
     dudas: []
 }, {
     voz: 1, tipo: 'ordinario', cambia: 1,
