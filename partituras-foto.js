@@ -6,7 +6,7 @@
 //   1. Servicios de IA > AI Logic > Comenzar > Gemini Developer API (sirve el plan gratuito).
 //   2. App Check: registrar la aplicación web con una clave de reCAPTCHA Enterprise para el dominio de la página.
 //   3. Pegar aquí esa clave de sitio. Es pública, no es una contraseña.
-var PT_FOTO_CLAVE = '';
+var PT_FOTO_CLAVE = '6LdHclEuAAAAAO_NCh6rE1FZbwomQYVJ7fX4imQq';
 var PT_FOTO_MODELOS = ['gemini-4-hydrogen', 'gemini-3.8-flash']; // el segundo, por si el primero no está disponible
 var PT_FOTO_SDK = 'https://www.gstatic.com/firebasejs/13.5.0/';
 var PT_FOTO_TONOS = { '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A' };
