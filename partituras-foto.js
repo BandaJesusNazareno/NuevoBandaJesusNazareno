@@ -104,10 +104,10 @@ var PT_PREPARADAS = [{
         'fff G2. r4 / G2. r4 / G8 r8 r4 G8 r8 r4 / G2. r4 / ppp G2 G2 sl / G2 A2 / A2 A2 / 1a rf G2. r4 / 2a cf G4 G8. G16 G8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 sl / A4 A8t A8t A8t A8 r8 r4 / A4 A8t A8t A8t A8 r8 r4 / G4 G8t G8t G8t G8 r8 r4 / G2 G2 / A2 A2 sl / A2 A2 / 1a rf G2. r4 / 2a cf A4 A8. A16 A4 r4 / ri m7 / ff r1 sl / ri A8 r8 r4 A8 r8 r4 / G8. A16 G2 r4 / G8 r8 r4 G8 r8 r4 / 1a rf G4 A2 pp r4 / 2a cf G8. A16 A2 ff r4 sl / A4 A4 A2 / G4 G4 G2 / G2 G2 / A4 A8. A16 A8 r8 r4 bf',
     dudas: []
 }, {
-    voz: 1, tipo: 'lento', cambia: 1,
+    voz: 1, tipo: 'lento', cambia: 1, falta: 'rf',
     leida: { titulo: 'La Lanzada' },
     texto: '# La Lanzada | Ramon Montoya | Abraham Gamboa |  | lento | 3 | C | -4 |  | exacta' + '\n' +
-        'ff G2~ G4 r4 / A2~ A4 r4 / G4 A4 c4 A4 sl / G4. G16 G16 G8 r8 r4 / A2~ A4 r4 / G2~ G4 r4 sl / G4 G4 G4 A4 / A4. A16 A16 A8 r8 r4 / pp A2 A4 G4 sl / A1 / A2 A2 / G2. r4 sl / G2 G2 / G1 / G2 G2 sl / A2. r4 / ri ff A2 G8 r8 A4 / G2 A8 r8 G4 sl / A2 G4 A4 / G2~ G4 pp r4 / G2 A8 r8 G4 sl / A2 G8 r8 A4 / 1a G2 A4 G4 / G2. r4 sl / 2a G2 A4< G4| / cf A2. r4 / m8 sl / ff A2~ A4 r4 / A2~ A4 r4 / A8. A16 A8. A16 A+c4 A+c4 sl / G8. A16 G8. A16 G8 r8 r4 / p G2~ G4 r4 / G2~ G4 r4 sl / G8 r16 G16 G8 r16 G16 G4 G4 / G8 r16 G16 G8 r16 G16 A8 r8 r4 / ff A4 A8 G8 A4 A8 G8 sl / A4 A4 A4 A4 / A2~ A4 A4 / G2~ G4 r4 sl / pp G8 r8 G8 r8 G8 r8 G8 r8 / G4< G4 G4 G4| / ff G2~ G4 G4 sl / A8 r8 r8 A16 A16 A8- A8- A8- A8 / A8 A8 r8 A16 A16 A8- A8- A8- A8 / G8 G8 r8 G16 G16 G8t G8t G8t G8t G8t G8t sl / A4 A8. A16 A4 r4 ab',
+        'ff G2~ G4 r4 / A2~ A4 r4 / G4 A4 c4 A4 sl / G4. G16 G16 G8 r8 r4 / A2~ A4 r4 / G2~ G4 r4 sl / G4 G4 G4 A4 / A4. A16 A16 A8 r8 r4 / pp A2 A4 G4 sl / A1 / A2 A2 / G2. r4 sl / G2 G2 / G1 / G2 G2 sl / A2. r4 / ri ff A2 G8 r8 A4 / G2 A8 r8 G4 sl / A2 G4 A4 / G2~ G4 pp r4 / G2 A8 r8 G4 sl / A2 G8 r8 A4 / 1a G2 A4 G4 / rf G2. r4 sl / 2a G2 A4< G4| / cf A2. r4 / m8 sl / ff A2~ A4 r4 / A2~ A4 r4 / A8. A16 A8. A16 A+c4 A+c4 sl / G8. A16 G8. A16 G8 r8 r4 / p G2~ G4 r4 / G2~ G4 r4 sl / G8 r16 G16 G8 r16 G16 G4 G4 / G8 r16 G16 G8 r16 G16 A8 r8 r4 / ff A4 A8 G8 A4 A8 G8 sl / A4 A4 A4 A4 / A2~ A4 A4 / G2~ G4 r4 sl / pp G8 r8 G8 r8 G8 r8 G8 r8 / G4< G4 G4 G4| / ff G2~ G4 G4 sl / A8 r8 r8 A16 A16 A8- A8- A8- A8 / A8 A8 r8 A16 A16 A8- A8- A8- A8 / G8 G8 r8 G16 G16 G8t G8t G8t G8t G8t G8t sl / A4 A8. A16 A4 r4 ab',
     dudas: []
 }, {
     voz: 1, tipo: 'lento', cambia: 1,
@@ -248,7 +248,7 @@ function ptFotoPreparadas() {
     return PT_PREPARADAS.map(function(x, i) {
         if ((x.tipo || 'ordinario') !== pt.tipo) return ''; // cada una en su apartado
         var g = ptFotoGuardada(x);
-        var otra = g && x.cambia && !ptExacta(g.m.voces[x.voz].notas); // la guardada no es la copia exacta
+        var otra = g && x.cambia && (!ptExacta(g.m.voces[x.voz].notas) || x.falta && !g.m.voces[x.voz].notas.some(function(n) { return n[x.falta]; })); // la guardada no es la copia exacta
         if (g && g.m.voces[x.voz].notas.length && !otra) return '';
         return '<button type="button" class="pt-borrador" onclick="ptFotoPreparada(' + i + ')">🎺 «' + esc(x.leida.titulo) + '», ' + PT_VOCES[x.voz] + (x.cambia ? ': copia exacta de la hoja. Toca para revisarla y guardarla' : ': pasada de la foto. Toca para revisarla y guardarla') + '</button>';
     }).join('');
