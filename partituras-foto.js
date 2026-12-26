@@ -218,7 +218,8 @@ function ptFotoConectar() {
 }
 
 function ptFotoPedir(c, partes, k) {
-    var modelo = c.lib.getGenerativeModel(c.ia, { model: PT_FOTO_MODELOS[k], generationConfig: { responseMimeType: 'application/json' } }, { timeout: 180000 });
+    // Con el nivel medio lee igual de bien que con el alto y tarda la cuarta parte
+    var modelo = c.lib.getGenerativeModel(c.ia, { model: PT_FOTO_MODELOS[k], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MEDIUM' } } }, { timeout: 290000 });
     return modelo.generateContent([PT_FOTO_PETICION].concat(partes)).then(function(r) { return JSON.parse(r.response.text()); }).catch(function(err) {
         if (k + 1 < PT_FOTO_MODELOS.length && /\b(404|429|503)\b/.test(String(err && err.message))) return ptFotoPedir(c, partes, k + 1);
         throw err;
