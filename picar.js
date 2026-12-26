@@ -245,6 +245,7 @@ function picarVincular(musico) {
         creadoEn: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function() {
         localStorage.setItem('bandaPicar', JSON.stringify({ id: musico.id, nombre: musico.nombre, movil: movil }));
+        ptMostrarOpcion();
         picarFichar();
     }).catch(function(err) {
         if (err.code !== 'permission-denied') return picarError(err);
@@ -280,6 +281,7 @@ function picarFichar() {
 
 function picarOlvidar() {
     localStorage.removeItem('bandaPicar');
+    ptMostrarOpcion();
     picarEmpezar();
 }
 
@@ -558,6 +560,7 @@ function picarAlCambiarSesion() {
     if (!esAdmin) picarAjustes = null;
     if (picarEl('modalPicar').style.display === 'block') cerrarPicar();
     picarMostrarBoton();
+    if (window.ptMostrarOpcion) ptMostrarOpcion();
     picarSincronizar();
 }
 

@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=454">
+    <link rel="stylesheet" href="style.css?v=455">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -51,6 +51,7 @@
             </button>
         </div>
         <button type="button" class="menu-opcion" onclick="cerrarMenu(); abrirPanelAsistencia()"><span aria-hidden="true">📅</span>Asistencia</button>
+        <button type="button" id="opcionPartituras" class="menu-opcion" style="display: none;" onclick="cerrarMenu(); abrirPartituras()"><span aria-hidden="true">🎼</span>Partituras</button>
         <button type="button" class="menu-opcion admin-only" style="display: none;" onclick="cerrarMenu(); abrirModalProximamente()"><span aria-hidden="true">📜</span>Próximamente</button>
         <button type="button" class="menu-opcion" onclick="cerrarMenu(); pedirClave()"><span aria-hidden="true">⚙️</span>Admin</button>
     </nav>
@@ -490,6 +491,17 @@
         </div>
     </div>
 
+    <!-- Pantalla Completa: Partituras -->
+    <div id="modalPartituras" class="pantalla-completa" style="display: none;">
+        <div class="pantalla-completa-inner">
+            <div class="pantalla-completa-header">
+                <h3 id="tituloPartituras">Partituras</h3>
+                <button type="button" class="btn-accion-principal" onclick="cerrarPartituras()">⬅ Volver</button>
+            </div>
+            <div id="contenidoPartituras"></div>
+        </div>
+    </div>
+
     <!-- Pantalla Completa: Picar la asistencia con el QR -->
     <div id="modalPicar" class="pantalla-completa" style="display: none;">
         <div class="pantalla-completa-inner">
@@ -533,8 +545,9 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=454"></script>
-    <script src="pantallas.js?v=454"></script>
-    <script src="picar.js?v=454"></script>
+    <script src="app.js?v=455"></script>
+    <script src="pantallas.js?v=455"></script>
+    <script src="picar.js?v=455"></script>
+    <script src="partituras.js?v=455"></script>
 </body>
 </html>

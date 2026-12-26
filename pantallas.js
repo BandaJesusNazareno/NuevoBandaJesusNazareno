@@ -5,7 +5,7 @@
 // no confunde "volver arriba" con "recargar", que cerraba la pantalla.
 (function() {
     // De abajo arriba: si hay varias abiertas, manda la última
-    var ORDEN = ['modalAsistencia', 'modalProximamente', 'modalPicar', 'modalContratosSS2027', 'modalHistorial'];
+    var ORDEN = ['modalAsistencia', 'modalProximamente', 'modalPicar', 'modalPartituras', 'modalContratosSS2027', 'modalHistorial'];
     var activa = null;
     var posiciones = {};
     var dedo = null;
@@ -52,7 +52,7 @@
 
     document.addEventListener('touchmove', function(e) {
         if (!activa || dedo === null || e.touches.length !== 1 || !e.cancelable) return;
-        if (e.target.closest('.modal, textarea, select')) return;
+        if (e.target.closest('.modal, textarea, select, .pt-mandos')) return;
         // Arriba del todo y tirando hacia abajo: es el gesto que recarga
         if (window.scrollY <= 4 && e.touches[0].clientY > dedo) e.preventDefault();
     }, { passive: false });
