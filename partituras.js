@@ -556,7 +556,7 @@ function ptPintarLista() {
     ptPinta('<div class="pt-voces">' + nombres.map(function(n, i) { return pestana(n, n === pt.miVoz, 'ptElegirVoz(' + i + ')'); }).join('') + '</div>' +
         '<div class="historial-pestanas pt-tipos">' + PT_TIPOS.map(function(t) { return pestana(t[1], t[0] === pt.tipo, "pt.tipo = '" + t[0] + "'; ptPintarLista()"); }).join('') + '</div>' +
         (borrador ? '<button type="button" class="pt-borrador" onclick="ptRecuperar()">↩️ Seguir con «' + esc(borrador.m.titulo || 'sin título') + '», que no se guardó</button>' : '') +
-        (esAdmin ? '<div class="pt-arriba">' + picarBoton('📷 Nueva desde una foto', 'ptFotoElegir(true)') + picarBoton('+ Nueva marcha', 'ptNueva()', 'btn-secundario') + ptFotoPreparadas() + '</div>' : '') +
+        (esAdmin ? '<div class="pt-arriba">' + picarBoton('📷 Nueva desde una foto', 'ptFotoElegir(true)') + picarBoton('+ Nueva marcha', 'ptNueva()', 'btn-secundario') + picarBoton('📋 Pegar marchas', 'ptPegarAbrir()', 'btn-secundario') + ptFotoPreparadas() + '</div>' : '') +
         '<input type="search" class="picar-buscar" id="buscarPartitura" autocomplete="off" aria-label="Buscar marcha" placeholder="🔍 Buscar en ' + PT_TIPOS.filter(function(t) { return t[0] === pt.tipo; })[0][1] + '..." value="' + esc(pt.buscar || '') + '" oninput="ptBuscar()">' +
         '<div id="listaPartituras"></div>');
     ptBuscar();

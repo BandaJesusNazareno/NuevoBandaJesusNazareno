@@ -223,6 +223,114 @@ function ptFotoPreparada(i) {
     }
 }
 
+// ---------- Pegar marchas escritas en texto ----------
+// Así entran directas en la base de datos, sin pasar por el código público. Cada marcha empieza con:
+//   # título | autor | arreglos | texto de la izquierda | ordinario o lento | voz 2, 3 o 4 | compás | armadura | velocidad
+// y sigue con los compases separados por «/». Nota: letra y figura (G4 = Sol negra, c8 = Do agudo corchea, r2 = silencio de blanca).
+// Mayúscula: de Do a Si centrales; minúscula: la octava de arriba; ' sube otra y , baja. Delante, ^ _ = para las alteraciones. G+c4: dos notas a la vez.
+// Detrás: . puntillo, t tresillo, ~ unida, < crece, > disminuye, | acaba regulador, ( ) ligadura, ! acento, * picado, @ calderón.
+// Sueltos: matices (pp, ff...), ri y rf (repetición), c1 y c2 (casillas).
+function ptPegarNota(t) {
+    var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})(t?)([~<>|()!*@]*)$/.exec(t);
+    if (!x) return null;
+    var altura = function(a) {
+        var o = a[0] === a[0].toUpperCase() ? 4 : 5;
+        a.slice(1).split('').forEach(function(c) { o += c === "'" ? 1 : -1; });
+        return a[0].toUpperCase() + o;
+    };
+    var n = { p: x[2] === 'r' ? 'r' : altura(x[2]), d: +x[4] };
+    if (x[3]) n.p2 = altura(x[3]);
+    if (x[1]) n.a = { '^': '#', _: 'b', '=': 'n' }[x[1]];
+    if (x[5]) n.q = x[5].length;
+    if (x[6]) n.t = 1;
+    x[7].split('').forEach(function(c) { if (c) n[{ '~': 'lg', '<': 'cr', '>': 'dm', '|': 'rg', '(': 'si', ')': 'sf', '!': 'ac', '*': 'st', '@': 'ca' }[c]] = 1; });
+    return n;
+}
+
+function ptPegarLeer(texto) {
+    return texto.split(/^\s*#/m).slice(1).map(function(bloque) {
+        var corte = bloque.indexOf('\n'), d = bloque.slice(0, corte < 0 ? undefined : corte).split('|').map(function(x) { return x.trim(); }), fallos = [];
+        var tono = PT_FOTO_TONOS[+d[7]], voz = +d[5] - 2;
+        if (!d[0]) fallos.push('falta el título');
+        if (['ordinario', 'lento'].indexOf(d[4]) === -1 || !PT_VOCES[voz] || PT_COMPASES.indexOf(d[6]) === -1 || !tono) fallos.push('la primera línea no está completa');
+        var compases = (corte < 0 ? '' : bloque.slice(corte)).split('/').map(function(c, k) {
+            var o = { notas: [] }, matiz = '';
+            c.trim().split(/\s+/).forEach(function(t) {
+                if (!t) return;
+                if (t === 'ri' || t === 'rf') o[t] = 1;
+                else if (t === 'c1' || t === 'c2') o.casilla = +t[1];
+                else if (PT_MATICES.indexOf(t) !== -1) matiz = t;
+                else {
+                    var n = ptPegarNota(t);
+                    if (!n) return fallos.push('compás ' + (k + 1) + ': no se entiende «' + t + '»');
+                    if (matiz) { n.dn = matiz; matiz = ''; }
+                    o.notas.push(n);
+                }
+            });
+            return o;
+        });
+        var m = { titulo: ptFotoTexto(d[0], 120), tipo: d[4], subtitulo: ptFotoTexto(d[3], 160), autor: ptFotoTexto(d[1], 120), arreglos: ptFotoTexto(d[2], 160), compas: d[6], tempo: Math.max(30, Math.min(220, +d[8] || 90)), tono: tono, anacrusa: 0,
+            voces: PT_VOCES.map(function(n) { return { nombre: n, notas: [] }; }) };
+        if (!fallos.length) {
+            var r = ptFotoNotas({ compases: compases }, m, true);
+            m.voces[voz].notas = r.notas;
+            fallos = r.dudas;
+        }
+        // Si la marcha ya existe, se le añade la voz; nunca se cambia una voz ya escrita
+        var g = ptFotoGuardada({ leida: { titulo: m.titulo } }), nota = 'nueva';
+        if (g && !fallos.length) {
+            if (g.m.voces[voz].notas.length) nota = 'ya estaba';
+            else if (g.m.compas !== m.compas || g.m.tono !== m.tono || (g.m.anacrusa || 0) !== m.anacrusa) fallos.push('el compás o la armadura no son los de la marcha guardada');
+            else {
+                var con = ptCopia(g.m);
+                con.voces[voz].notas = m.voces[voz].notas;
+                m = con;
+                nota = 'se añade a la que ya está';
+            }
+        }
+        return { id: g ? g.id : null, m: m, voz: voz, compases: compases.length, nota: nota, fallos: fallos };
+    });
+}
+
+function ptPegarAbrir() {
+    if (!esAdmin) return;
+    ptEl('tituloPartituras').textContent = 'Pegar marchas';
+    ptPinta('<p class="picar-ayuda">Pega aquí el texto de las marchas y pulsa «Comprobar».</p><textarea id="textoPegar" class="picar-buscar" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Texto de las marchas"></textarea>' +
+        picarBoton('Comprobar', 'ptPegarComprobar()') + picarBoton('Cancelar', 'ptLista()', 'btn-secundario') + '<div id="resultadoPegar"></div>');
+}
+
+function ptPegarComprobar() {
+    var lista = ptPegarLeer(ptEl('textoPegar').value), buenas = lista.filter(function(x) { return !x.fallos.length && x.nota !== 'ya estaba'; });
+    pt.pegadas = buenas;
+    ptEl('resultadoPegar').innerHTML = (lista.length ? '' : '<p class="picar-ayuda">No hay ninguna marcha en ese texto.</p>') + lista.map(function(x) {
+        return '<div class="pt-foto"><strong>' + esc(x.m.titulo || 'Sin título') + '</strong>, ' + esc(PT_VOCES[x.voz] || '') + '. ' + x.compases + ' compases. ' +
+            (x.fallos.length ? 'No se guardará: ' + esc(x.fallos.join('; ')) : x.nota === 'ya estaba' ? 'Esta voz ya está escrita; no se toca.' : 'Correcta, ' + x.nota + '.') + '</div>';
+    }).join('') + (buenas.length ? picarBoton('💾 Guardar ' + (buenas.length === 1 ? 'esta marcha' : 'estas ' + buenas.length + ' marchas'), 'ptPegarGuardar(this)') : '');
+}
+
+function ptPegarGuardar(boton) {
+    if (!esAdmin || !pt.pegadas || !pt.pegadas.length) return;
+    boton.disabled = true;
+    boton.textContent = 'Guardando…';
+    var ultima = pt.pegadas[pt.pegadas.length - 1];
+    pt.pegadas.slice().reduce(function(antes, x) {
+        return antes.then(function() {
+            var ref = x.id ? db.collection('partituras').doc(x.id) : db.collection('partituras').doc();
+            x.m.actualizada = fechaHoyLocal();
+            return picarCrear(ref, x.m);
+        });
+    }, Promise.resolve()).then(function() {
+        pt.pegadas = null;
+        pt.tipo = ultima.m.tipo;
+        pt.miVoz = PT_VOCES[ultima.voz];
+        ptLista();
+    }).catch(function(err) {
+        console.error('Error al guardar las marchas pegadas:', err);
+        alert('No se han podido guardar todas. Comprueba tu conexión y pulsa «Comprobar» otra vez.');
+        ptLista();
+    });
+}
+
 // ---------- Pantalla ----------
 function ptFotoOlvidar() {
     ptFoto.urls.forEach(function(u) { URL.revokeObjectURL(u); });
