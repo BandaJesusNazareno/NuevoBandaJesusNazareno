@@ -40,6 +40,39 @@ var PT_PREPARADAS = [{
         ],
         dudas: ['Compases 2 y 4: la fotocopia no se ve bien. Están puestos como dos fusas y silencio con tres puntillos; podrían ser semicorcheas con dos.']
     }
+}, {
+    voz: 1,
+    leida: {
+        titulo: 'Batallón', autor: '', arreglos: 'Abraham Gamboa Reina', subtitulo: 'B.A. de Morón, Eslla. de Policía', compas: '2/4', armadura: 0,
+        compases: [
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { casilla: 1, rf: 1, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { casilla: 2, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { ri: 1, notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 8 }, { p: 'G4', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 8 }, { p: 'G4', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'C5', d: 8 }, { p: 'G4', d: 8 }, { p: 'C5', d: 8 }, { p: 'G4', d: 8 }] },
+            { notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8 }, { p: 'C5', d: 8 }] },
+            { notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8 }, { p: 'C5', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { rf: 1, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] }
+        ],
+        dudas: ['Compás 25 (el último): un papel tapa parte de la nota. Se ha puesto Sol, como en los finales anteriores.', 'La hoja está tapada debajo del final y no se ve la doble barra. Comprueba que la marcha acaba ahí.']
+    }
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
