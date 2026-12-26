@@ -122,6 +122,31 @@ var PT_PREPARADAS = [{
         'ff G2. r4 / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2. r4 / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2 G4. r8 / G2 G4. r8 / G4 G4 G4 G4 / G2. r4 / G2. r4 / G2. r4 / G8 r4. G8 r4. / G4 G8. G16 G4 r4 / pp G2 A2 / A2. r4 / A4 A8 r8 r2 / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / A4 A8 r8 r2 / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / ff G2 A4 G4 / A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / pp G2.< G4 / G2. G4 / G2. G4| / ff G2. r4 / A2 G2 / G2. r4 / pp A2 G2 / G8 r8 G16 r16 r16 G16 G8 r8 r4 / ff A2 G2 / G2. r4 / G2 A4 G4 / ff A4 A8. A16 A4 r4',
     dudas: ['La hoja pone «Trompeta 1ª». Se ha metido en 3ª voz porque así se ha indicado.',
         'Compás 29: el silencio está solo; se ha puesto de compás entero.']
+}, {
+    voz: 1, tipo: 'lento',
+    leida: { titulo: 'El Dios de la vida' },
+    texto: '# El Dios de la vida | Abraham Gamboa Reina |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
+        'pp r2 A2 / A4 A4 A4 A4 / r1 / ff G2 A2 / G2 G2 / A8 A4 A8 G4 G4 / A2 A2 / G2. r4 / A2 G2 / A8 r8 A8 r8 A8 r8 A8 r8 / A2 G2 / r1 / A4 A4 A4 A4 / A4 A4 A4 A4 / G2 r2 / pp A2. r4 / G2 A8 r4. / A2< G2 / A2 G2| / G2 A2 / G2 G2 / A8 A4 A8 G4 G4 / A2 A2 / A2 G2 / A2 G2 / A2 G2 / A2.< r4|',
+    dudas: ['Se ha terminado en el compás 27, donde pone FIN a mano. Debajo hay un silencio de 26 compases y parece que la marcha sigue en otra hoja.',
+        'Los compases 3 y 12 están vacíos en el papel: se han puesto en silencio. En el 15, 16, 17 y 27 se ha completado con silencios.',
+        'El regulador de crecer está entre dos pentagramas: se ha puesto en los compases 18 y 19.']
+}, {
+    voz: 1, tipo: 'lento',
+    leida: { titulo: 'En tu nombre' },
+    texto: '# En tu nombre | Abraham Gamboa |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
+        'pp A8 r8 A8 r8 A8 r8 r4 / A8 r8 A8 r8 A8 r8 r4 / A4 G4 A4 A4 / A2. r4 / A4 G4 A4 A4 / G1< / fff A4| A4 A4 r4 / A4 A4 A4 r4 / G4 A4 G8 A8 r4 / G4 A4 G8 A8 r4 / G4 G2. / pp A4 A2. / fff G8t G8t G8t G2. / A8t A8t A8t A2. / pp G2. r4 / A2. r4 / A8 r8 A8 r8 A8 r8 r4 / A8 r8 A8 r8 A8 r8 r4 / r1 / r1 / G8. G16 G2. / A8. A16 A2. / A4 A4 A4 G4 / A2. r4 / fff A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / G2. r4 / G2. r4 / ppp A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1',
+    dudas: ['Compases 1, 2, 17 y 18: falta un silencio de corchea para que cuadren; se ha añadido.',
+        'Compases 13 y 14: las tres notas unidas no llevan el 3, pero solo cuadran como tresillo.',
+        'Compases 4, 15, 16, 24, 27, 28 y 29: se han completado con un silencio de negra.']
+}, {
+    voz: 1, tipo: 'lento',
+    leida: { titulo: 'Duerme mi niño' },
+    texto: '# Duerme mi niño | Abraham Gamboa Reina |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
+        'fff d4 A4 A4 A4 / A2. r4 / d4 A4 A4 A4 / fff A1 / fff A4 A4 d4 A4 / A4 A4 d4 A4 / d1 / rf A2 r2 / fff A8 A8 r8 A8 r8 G8 r8 A8 / ri fff A2. r4 / r8 A8 A8 r8 A8 r8 G8 r8 / A1 / A8 A8 A4 G4 A4 / A8 A8 A4 G4 A4 / A2 A2 / A2 r2 / rf r1 / r1 / A4 A4 A4 r4 / A4 A4 A4 r4 / A2. A4 / A2 r2 / pp A2 r2 / A2 r2 / A2 A2 / A2 r2 / fff d4 A4 A4 A4 / r1 / d4 A4 A4 A4 / r1 / fff A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 r8 / A1 / A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 r8 / A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1',
+    dudas: ['La hoja pone «Trompeta 1ª». Se ha metido en 3ª voz porque así se ha indicado.',
+        'Compases 17, 18, 28 y 30: están vacíos en el papel; se han puesto en silencio.',
+        'Compases 9, 13 y 14: hay un puntillo que no cuadra con el compás; no se ha puesto.',
+        'Compases 2, 8, 16, 22, 23, 24, 26, 31, 33 y 34: se han completado con silencios.']
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +

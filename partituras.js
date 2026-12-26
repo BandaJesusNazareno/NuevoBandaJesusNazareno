@@ -89,7 +89,25 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
     var largo = function(u) { return u % 6 ? (u / 3) + '/2' : (u === 6 ? '' : String(u / 6)); };
     var enTresillo = 0, regulador = '';
 
+    // Varios compases seguidos en silencio se dibujan juntos, con su número. Al editar salen uno a uno
+    function vacio(c) {
+        var n = c && c.lleno && c.piezas.length === 1 && voz.notas[c.piezas[0].i];
+        return !!n && n.p === 'r' && c.piezas[0].dur === r.medida.total && !['ri', 'rf', 'c1', 'c2', 'dn', 'ca', 'rg'].some(function(x) { return n[x]; });
+    }
+    var juntos = 0, vistos = 0;
+
     r.compases.forEach(function(c, k) {
+        if (juntos > 0 && --juntos) return;
+        vistos++;
+        if (!paraEditar && vacio(c)) {
+            for (juntos = 1; vacio(r.compases[k + juntos]);) juntos++;
+            if (juntos > 1) {
+                mapa.push({ i: c.piezas[0].i, ini: s.length, fin: s.length + 1 + String(juntos).length });
+                s += 'Z' + juntos + (k + juntos === r.compases.length ? '|]' : '|') + (vistos % porLinea === 0 ? '\n' : '');
+                return;
+            }
+            juntos = 0;
+        }
         var notas = c.piezas.map(function(p) { return voz.notas[p.i]; });
         var tiene = function(x) { return notas.some(function(n) { return n[x]; }); };
         if (tiene('ri')) s += '|:';
@@ -126,7 +144,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
         }
         var final = k === r.compases.length - 1 && !paraEditar;
         s += tiene('rf') ? ':|' : (final ? '|]' : '|');
-        if ((k + 1) % porLinea === 0) s += '\n';
+        if (vistos % porLinea === 0) s += '\n';
     });
     if (paraEditar || !r.compases.length) {
         // Compases vacíos para seguir escribiendo
