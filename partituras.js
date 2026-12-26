@@ -2,7 +2,7 @@
 // PARTITURAS: el administrador las escribe; las ven los músicos registrados para picar
 // =========================================================
 // Cada voz es una lista de notas:
-//   { p: 'C5' o 'r' (silencio), d: 1|2|4|8|16|32, q: 1 puntillo o 2, t: tresillo, cp: silencio hasta el final del compás, a: alteración,
+//   { p: 'C5' o 'r' (silencio), d: 1|2|4|8|16|32, q: 1, 2 o 3 puntillos, t: tresillo, cp: silencio hasta el final del compás, a: alteración,
 //     lg: ligada a la siguiente, si/sf: empieza/acaba ligadura, ac, st, ca: signos, dn: matiz,
 //     ri/rf: repetición, c1/c2: casilla de 1ª o 2ª }
 // Los compases no se guardan: se calculan al dibujar.
@@ -29,7 +29,7 @@ function ptCopia(o) { return JSON.parse(JSON.stringify(o)); }
 function ptVoz() { return pt.m.voces[pt.voz]; }
 
 // ---------- Medidas ----------
-function ptNominal(n) { return PT_REDONDA / n.d * (n.q === 2 ? 1.75 : n.q ? 1.5 : 1); }
+function ptNominal(n) { return PT_REDONDA / n.d * (n.q === 3 ? 1.875 : n.q === 2 ? 1.75 : n.q ? 1.5 : 1); }
 function ptDuracion(n) { return ptNominal(n) * (n.t ? 2 / 3 : 1); }
 function ptCompas(m) {
     var c = m.compas.split('/');
@@ -62,7 +62,7 @@ function ptRepartir(notas, m) {
         }
         while (queda > 0) {
             var trozo = Math.min(queda, cabe - pos), u = trozo;
-            if (!(n.q === 2 && trozo === entera) && PT_VALORES.indexOf(u) === -1) u = PT_VALORES.filter(function(v) { return v <= trozo; })[0] || trozo;
+            if (!(n.q >= 2 && trozo === entera) && PT_VALORES.indexOf(u) === -1) u = PT_VALORES.filter(function(v) { return v <= trozo; })[0] || trozo;
             queda -= u;
             actual.push({ i: i, u: u, ini: pos, dur: u, primera: primera, ultima: queda <= 0 });
             primera = false;
@@ -253,7 +253,7 @@ function ptElegir(i) {
     pt.puntillo = n.q || 0;
     pt.tresillo = !!n.t;
     pt.alt = n.a || '';
-    if (n.p !== 'r') pt.teclado = Math.floor((ptAbs(n.p) - PT_MIN) / 7);
+    if (n.p !== 'r') pt.teclado = Math.max(0, Math.min(2, Math.floor((ptAbs(n.p) - PT_MIN) / 7)));
     ptSonar(n);
     ptPintarMandos();
     ptMarcar();
@@ -305,10 +305,11 @@ function ptPonerFigura(d) {
     if (!ptPuedePuntillo()) pt.puntillo = 0;
     ptAplicarDuracion();
 }
-// Cada toque: un puntillo, dos, ninguno
-function ptPuedePuntillo() { return pt.figura < 32; }
+// Cada toque: un puntillo, dos, tres, ninguno (las figuras cortas admiten menos)
+function ptMaxPuntillos(d) { return d < 8 ? 3 : d < 16 ? 2 : d < 32 ? 1 : 0; }
+function ptPuedePuntillo() { return ptMaxPuntillos(pt.figura) > 0; }
 function ptPonerPuntillo() {
-    pt.puntillo = ptPuedePuntillo() ? (pt.puntillo + 1) % (pt.figura < 16 ? 3 : 2) : 0;
+    pt.puntillo = (pt.puntillo + 1) % (ptMaxPuntillos(pt.figura) + 1);
     if (pt.puntillo) pt.tresillo = false;
     ptAplicarDuracion();
 }
@@ -319,7 +320,7 @@ function ptAplicarDuracion() {
     ptGuardarPaso();
     n.d = pt.figura;
     delete n.cp;
-    if (n.d >= 16 && pt.puntillo === 2) pt.puntillo = 1;
+    pt.puntillo = Math.min(pt.puntillo, ptMaxPuntillos(n.d));
     if (pt.puntillo) n.q = pt.puntillo; else delete n.q;
     if (pt.tresillo) n.t = 1; else delete n.t;
     ptTrasCambio();
@@ -514,6 +515,7 @@ function ptSalirSeguro() {
 
 function ptLista() {
     pt.m = null; pt.id = null; pt.editando = false; pt.dibujo = null;
+    ptFotoOlvidar();
     ptEl('tituloPartituras').textContent = 'Partituras';
     ptPinta('<p class="picar-ayuda">Cargando…</p>');
     Promise.all([ptAcceso().then(function() { return db.collection('partituras').get(); }), picarCargarScript('abcjs.js')]).then(function(r) {
@@ -539,7 +541,7 @@ function ptPintarLista() {
     ptPinta('<div class="pt-voces">' + nombres.map(function(n, i) { return pestana(n, n === pt.miVoz, 'ptElegirVoz(' + i + ')'); }).join('') + '</div>' +
         '<div class="historial-pestanas pt-tipos">' + PT_TIPOS.map(function(t) { return pestana(t[1], t[0] === pt.tipo, "pt.tipo = '" + t[0] + "'; ptPintarLista()"); }).join('') + '</div>' +
         (borrador ? '<button type="button" class="pt-borrador" onclick="ptRecuperar()">↩️ Seguir con «' + esc(borrador.m.titulo || 'sin título') + '», que no se guardó</button>' : '') +
-        (esAdmin ? '<div class="pt-arriba">' + picarBoton('+ Nueva marcha', 'ptNueva()') + '</div>' : '') +
+        (esAdmin ? '<div class="pt-arriba">' + picarBoton('📷 Nueva desde una foto', 'ptFotoElegir(true)') + picarBoton('+ Nueva marcha', 'ptNueva()', 'btn-secundario') + ptFotoPreparadas() + '</div>' : '') +
         (pt.lista.length > 6 ? '<input type="text" class="picar-buscar" id="buscarPartitura" placeholder="🔍 Buscar por título o autor..." oninput="ptBuscar()">' : '') +
         '<div id="listaPartituras"></div>');
     ptBuscar();
@@ -623,9 +625,10 @@ function ptPintarHoja() {
         return '<button type="button" class="' + (i === pt.voz ? 'activa' : '') + '" onclick="ptCambiarVoz(' + i + ')">' + esc(v.nombre) + '</button>';
     }).join('') + '</div>';
     html += '<div class="pt-imprimir-titulo"><h1>' + esc(m.titulo) + '</h1><p><span>' + esc(m.subtitulo) + '</span><span>' + esc(m.autor) + (m.arreglos ? '<br>Arreglos: ' + esc(m.arreglos) : '') + '</span></p></div>' +
-        '<div id="hojaPartitura" class="pt-hoja"></div>' +
+        (pt.editando ? ptFotoPanel() : '') + '<div id="hojaPartitura" class="pt-hoja"></div>' +
         '<div class="pt-acciones"><button type="button" id="btnEscuchar" class="btn-accion-principal" onclick="ptEscuchar()">▶ Escuchar</button>' +
-        (m.voces.length > 1 ? '<label class="pt-todas"><input type="checkbox" id="todasLasVoces"> Todas las voces</label>' : '') + '</div>';
+        (m.voces.length > 1 ? '<label class="pt-todas"><input type="checkbox" id="todasLasVoces"> Todas las voces</label>' : '') +
+        (pt.editando ? '<button type="button" class="btn-secundario" onclick="ptFotoElegir(false)">📷 Leer esta voz de una foto</button>' : '') + '</div>';
     if (pt.editando) {
         html += '<div id="mandosPartitura" class="pt-mandos"></div>';
     } else {
@@ -664,7 +667,7 @@ function ptPintarMandos() {
         (mueve ? b('▲', 'ptMover(1)', false, 'Subir la nota') + b('▼', 'ptMover(-1)', false, 'Bajar la nota') : '') +
         (n ? b('Seguir aquí', 'ptSeguirAqui()') : '') + (n || enMedio ? b('Al final', 'ptSoltar()') : '') + '</div>';
     html += '<div class="pt-fila pt-figuras">' + PT_FIGURAS.map(function(f) { return b(ptFiguraDibujo(f[0]), 'ptPonerFigura(' + f[0] + ')', pt.figura === f[0], f[1]); }).join('') +
-        b('<b class="pt-punto">' + (pt.puntillo === 2 ? '••' : '•') + '</b>', 'ptPonerPuntillo()', pt.puntillo, 'Puntillo') + b('<b>3</b>', 'ptPonerTresillo()', pt.tresillo, 'Tresillo') + '</div>';
+        b('<b class="pt-punto">' + '•'.repeat(pt.puntillo || 1) + '</b>', 'ptPonerPuntillo()', pt.puntillo, 'Puntillo') + b('<b>3</b>', 'ptPonerTresillo()', pt.tresillo, 'Tresillo') + '</div>';
     html += '<div class="pt-fila pt-teclas">' + [0, 1, 2, 3, 4, 5, 6].map(function(k) {
         var p = ptDeAbs(PT_TECLADOS[pt.teclado][0] + k);
         return b(PT_NOMBRES[p[0]], "ptEscribir('" + p + "')", n && n.p === p);
