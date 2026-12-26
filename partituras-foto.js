@@ -73,6 +73,31 @@ var PT_PREPARADAS = [{
         ],
         dudas: ['Compás 25 (el último): un papel tapa parte de la nota. Se ha puesto Sol, como en los finales anteriores.', 'La hoja está tapada debajo del final y no se ve la doble barra. Comprueba que la marcha acaba ahí.']
     }
+}, {
+    voz: 1,
+    leida: {
+        titulo: 'Pepe', autor: 'Popular', arreglos: 'Abraham Gamboa Reina', subtitulo: 'Marcha de ordinario para cornetas y tambores', compas: '4/4', armadura: -4,
+        compases: [
+            { notas: [{ p: 'r', d: 1 }] },
+            { notas: [{ p: 'G4', d: 2, dn: 'fff' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2, dn: 'p' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 4, dn: 'mp' }, { p: 'r', d: 4 }, { p: 'G4', p2: 'C5', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2, dn: 'fff' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
+            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] }
+        ],
+        dudas: ['Compás 12: en el papel hay dos notas a la vez, Sol y Do. Si solo se toca una, tócala y elige la altura: se queda una sola.']
+    }
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
@@ -94,6 +119,7 @@ function ptFotoNota(x) {
     if (PT_MATICES.indexOf(x.dn) !== -1) n.dn = x.dn;
     if (x.ca) n.ca = 1;
     if (n.p === 'r') return n;
+    if (/^[A-G][1-7]$/.test(x.p2) && x.p2 !== n.p) n.p2 = x.p2;
     if (['#', 'b', 'n'].indexOf(x.a) !== -1) n.a = x.a;
     ['lg', 'si', 'sf', 'ac', 'st'].forEach(function(s) { if (x[s]) n[s] = 1; });
     return n;

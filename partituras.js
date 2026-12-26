@@ -2,7 +2,7 @@
 // PARTITURAS: el administrador las escribe; las ven los músicos registrados para picar
 // =========================================================
 // Cada voz es una lista de notas:
-//   { p: 'C5' o 'r' (silencio), d: 1|2|4|8|16|32, q: 1, 2 o 3 puntillos, t: tresillo, cp: silencio hasta el final del compás, a: alteración,
+//   { p: 'C5' o 'r' (silencio), p2: segunda nota a la vez, d: 1|2|4|8|16|32, q: 1, 2 o 3 puntillos, t: tresillo, cp: silencio hasta el final del compás, a: alteración,
 //     lg: ligada a la siguiente, si/sf: empieza/acaba ligadura, ac, st, ca: signos, dn: matiz,
 //     ri/rf: repetición, c1/c2: casilla de 1ª o 2ª }
 // Los compases no se guardan: se calculan al dibujar.
@@ -109,7 +109,7 @@ function ptAbc(m, voz, porLinea, paraEditar, papel) {
                 if (n.ca) s += '!fermata!';
                 if (n.si) s += '(';
             }
-            s += (n.p === 'r' ? 'z' : ptAltura(n.p, p.primera ? n.a : '')) + largo(p.u);
+            s += (n.p === 'r' ? 'z' : n.p2 ? '[' + ptAltura(n.p, p.primera ? n.a : '') + ptAltura(n.p2) + ']' : ptAltura(n.p, p.primera ? n.a : '')) + largo(p.u);
             if (n.p !== 'r' && (n.lg && p.ultima || !p.ultima)) s += '-';
             if (p.ultima && n.sf) s += ')';
             mapa.push({ i: p.i, ini: ini, fin: s.length });
@@ -213,6 +213,7 @@ function ptEscribir(p, resto) {
         // Con una nota elegida, se cambia su altura
         ptGuardarPaso();
         notas[pt.sel].p = p;
+        delete notas[pt.sel].p2;
         delete notas[pt.sel].a;
         if (pt.alt) notas[pt.sel].a = pt.alt;
         ptSonar(notas[pt.sel]);
@@ -292,7 +293,10 @@ function ptMover(pasos) {
     if (!n || n.p === 'r') return;
     var abs = ptAbs(n.p) + pasos;
     if (abs < PT_MIN || abs > PT_MAX) return;
+    var otra = n.p2 ? ptAbs(n.p2) + pasos : abs;
+    if (otra < PT_MIN || otra > PT_MAX) return;
     ptGuardarPaso();
+    if (n.p2) n.p2 = ptDeAbs(otra);
     n.p = ptDeAbs(abs);
     delete n.a;
     pt.alt = '';
@@ -402,6 +406,7 @@ function ptSonar(n) {
     try {
         var ctx = ptAudio();
         ptTono(ctx, ctx.destination, ptFrecuencia(n.p, n.a || ptArmadura(n.p)), ctx.currentTime, 0.3, 0.12);
+        if (n.p2) ptTono(ctx, ctx.destination, ptFrecuencia(n.p2, ptArmadura(n.p2)), ctx.currentTime, 0.3, 0.12);
     } catch (err) {}
 }
 
@@ -452,10 +457,11 @@ function ptEscuchar() {
                     if (n.a) alteradas[n.p] = n.a;
                     var a = n.a || alteradas[n.p] || ptArmadura(n.p), v = fuerza * (n.ac && pz.primera ? 1.45 : 1);
                     // Las notas ligadas suenan como una sola
-                    if (viva && viva.p === n.p) viva.dur += dur;
-                    else viva = { p: n.p, f: ptFrecuencia(n.p, a), t: t, dur: dur, v: v, st: n.st };
+                    if (viva && viva.p === n.p && viva.p2 === n.p2) viva.dur += dur;
+                    else viva = { p: n.p, p2: n.p2, f: ptFrecuencia(n.p, a), f2: n.p2 && ptFrecuencia(n.p2, alteradas[n.p2] || ptArmadura(n.p2)), t: t, dur: dur, v: v, st: n.st };
                     if (!(n.lg && pz.ultima || !pz.ultima)) {
                         ptTono(ctx, salida, viva.f, viva.t, viva.st ? viva.dur * 0.5 : Math.max(viva.dur * 0.94, 0.05), viva.v);
+                        if (viva.f2) ptTono(ctx, salida, viva.f2, viva.t, viva.st ? viva.dur * 0.5 : Math.max(viva.dur * 0.94, 0.05), viva.v);
                         viva = null;
                     }
                 }
@@ -607,7 +613,7 @@ function ptPintarHoja() {
     ptEl('tituloPartituras').textContent = pt.editando ? (pt.id ? 'Editar marcha' : 'Nueva marcha') : 'Partitura';
     var html = '';
     if (pt.editando) {
-        html += '<details class="pt-plegable"' + (pt.datosAbiertos ? ' open' : '') + ' ontoggle="pt.datosAbiertos = this.open"><summary>Título, autor y compás</summary><div class="pt-datos">' +
+        html += '<details class="pt-plegable"' + (pt.datosAbiertos ? ' open' : '') + ' ontoggle="if (this.isConnected) pt.datosAbiertos = this.open"><summary>Título, autor y compás</summary><div class="pt-datos">' +
             '<label class="pt-ancho">Apartado<select onchange="ptDato(\'tipo\', this.value)">' + ptOpciones(PT_TIPOS, m.tipo) + '</select></label>' +
             '<label class="pt-ancho">Título<input type="text" id="ptTitulo" maxlength="120" value="' + esc(m.titulo) + '" placeholder="Nombre de la marcha" oninput="ptDato(\'titulo\', this.value)"></label>' +
             '<label class="pt-ancho">Autor<input type="text" id="ptAutor" maxlength="120" value="' + esc(m.autor) + '" placeholder="Compositor" oninput="ptDato(\'autor\', this.value)"></label>' +
@@ -663,7 +669,7 @@ function ptPintarMandos() {
     var b = function(texto, accion, activo, titulo) { return '<button type="button"' + on(activo) + ' onclick="' + accion + '"' + (titulo ? ' title="' + titulo + '" aria-label="' + titulo + '"' : '') + '>' + texto + '</button>'; };
 
     var enMedio = pt.cursor < ptVoz().notas.length - 1, mueve = n && n.p !== 'r';
-    var html = '<div class="pt-estado"><span>' + (n ? '<strong>' + (n.p === 'r' ? 'Silencio elegido' : PT_NOMBRES[n.p[0]] + ' elegido') + '</strong>' :
+    var html = '<div class="pt-estado"><span>' + (n ? '<strong>' + (n.p === 'r' ? 'Silencio elegido' : PT_NOMBRES[n.p[0]] + (n.p2 ? ' y ' + PT_NOMBRES[n.p2[0]] + ' elegidos' : ' elegido')) + '</strong>' :
         (enMedio ? '<strong>Escribiendo en medio</strong>' : 'Toca el pentagrama o las teclas')) + '</span>' +
         (mueve ? b('▲', 'ptMover(1)', false, 'Subir la nota') + b('▼', 'ptMover(-1)', false, 'Bajar la nota') : '') +
         (n ? b('Seguir aquí', 'ptSeguirAqui()') : '') + (n || enMedio ? b('Al final', 'ptSoltar()') : '') + '</div>';
