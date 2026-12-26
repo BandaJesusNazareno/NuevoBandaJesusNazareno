@@ -20,133 +20,59 @@ var ptFoto = { urls: [], dudas: [], leyendo: false, ia: null };
 // Marchas ya pasadas a notas, a falta de revisarlas y guardarlas. voz: 0 = 2ª, 1 = 3ª, 2 = 4ª. Sin tipo son de ordinario.
 // Las que llevan texto usan el formato de «Pegar marchas»
 var PT_PREPARADAS = [{
-    voz: 1,
-    leida: {
-        titulo: 'Orna Mendi', autor: 'Popular', subtitulo: 'Marcha de ordinario para cornetas y tambores', compas: '4/4', armadura: 0,
-        compases: [
-            { notas: [{ p: 'r', d: 1 }] },
-            { notas: [{ p: 'r', d: 2, q: 3 }, { p: 'G4', d: 32, dn: 'fff' }, { p: 'G4', d: 32 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'r', d: 2, q: 3 }, { p: 'G4', d: 32 }, { p: 'G4', d: 32 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }, { p: 'C5', d: 2 }] },
-            { ri: 1, notas: [{ p: 'C5', d: 2 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 2 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 2 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 2, q: 1 }, { p: 'C5', d: 4 }] },
-            { notas: [{ p: 'C5', d: 2 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 2 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 4 }, { p: 'r', d: 4 }, { p: 'C5', d: 4 }, { p: 'r', d: 4 }] },
-            { casilla: 1, rf: 1, notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8, q: 1 }, { p: 'C5', d: 16 }, { p: 'C5', d: 2 }] },
-            { notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8, q: 1 }, { p: 'C5', d: 16 }, { p: 'C5', d: 2 }] }
-        ],
-        dudas: ['Compases 2 y 4: la fotocopia no se ve bien. Están puestos como dos fusas y silencio con tres puntillos; podrían ser semicorcheas con dos.']
-    }
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'Orna Mendi' },
+    texto: '# Orna Mendi | Popular |  | Marcha de ordinario para cornetas y tambores | ordinario | 3 | 4/4 | 0 |  | exacta' + '\n' +
+        'r1 / r2... fff G32 G32 / G4 G4 c2 / r2... G32 G32 / G4 G4 c2 sl / ri c2 c2 / c2 c2 / c2 c2 / c2. c4 / c2 c2 sl / c2 c2 / c4 r4 c4 r4 / 1a rf c4 c8. c16 c2 / c4 c8. c16 c2 bf',
+    dudas: []
 }, {
-    voz: 1,
-    leida: {
-        titulo: 'Batallón', autor: '', arreglos: 'Abraham Gamboa Reina', subtitulo: 'B.A. de Morón, Eslla. de Policía', compas: '2/4', armadura: 0,
-        compases: [
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { casilla: 1, rf: 1, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { casilla: 2, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { ri: 1, notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 8 }, { p: 'G4', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 8 }, { p: 'G4', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'C5', d: 8 }, { p: 'G4', d: 8 }, { p: 'C5', d: 8 }, { p: 'G4', d: 8 }] },
-            { notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8 }, { p: 'C5', d: 8 }] },
-            { notas: [{ p: 'C5', d: 4 }, { p: 'C5', d: 8 }, { p: 'C5', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { rf: 1, notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4, q: 1 }, { p: 'r', d: 8 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'G4', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }] }
-        ],
-        dudas: ['Compás 25 (el último): un papel tapa parte de la nota. Se ha puesto Sol, como en los finales anteriores.', 'La hoja está tapada debajo del final y no se ve la doble barra. Comprueba que la marcha acaba ahí.']
-    }
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'Batallón' },
+    texto: '# Batallón |  | Abraham Gamboa Reina | B.A. de Morón, Eslla. de Policía | ordinario | 3 | 2/4 | 0 |  | exacta' + '\n' +
+        'G4 G4 / G4 r4 / G4 G4 / G4 r4 / G4. r8 / G4. r8 sl / G4 G4 / 1a rf G4 r4 / 2a G4 r4 / ri G4 G8 G8 / G4 G8 G8 / G4 G4 sl / c8- G8- c8- G8 / c4 c8 c8 / c4 c8 c8 / G4 G4 / rf G4 r4 / G4 G4 sl / G4 r4 / G4 G4 / G4 r4 / G4. r8 / G4. r8 / G4 G4 / G4 r4',
+    dudas: []
 }, {
-    voz: 1,
-    leida: {
-        titulo: 'Pepe', autor: 'Popular', arreglos: 'Abraham Gamboa Reina', subtitulo: 'Marcha de ordinario para cornetas y tambores', compas: '4/4', armadura: -4,
-        compases: [
-            { notas: [{ p: 'r', d: 1 }] },
-            { notas: [{ p: 'G4', d: 2, dn: 'fff' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4 }, { p: 'r', d: 4 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2, dn: 'p' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 4, dn: 'mp' }, { p: 'r', d: 4 }, { p: 'G4', p2: 'C5', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2, dn: 'fff' }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] },
-            { notas: [{ p: 'G4', d: 2 }, { p: 'G4', d: 4 }, { p: 'r', d: 4 }] }
-        ],
-        dudas: ['Compás 12: en el papel hay dos notas a la vez, Sol y Do. Si solo se toca una, tócala y elige la altura: se queda una sola.']
-    }
+    voz: 1, tipo: 'ordinario', cambia: 1,
+    leida: { titulo: 'Pepe' },
+    texto: '# Pepe | Popular | Abraham Gamboa Reina | Marcha de ordinario para cornetas y tambores | ordinario | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'r1 / fff G2 G4 r4 / G2 G4 r4 / G4 r4 G4 r4 / G2 G4 r4 sl / G2 G4 r4 / G2 G4 r4 / G4 r4 G4 r4 / G2 G4 r4 / p G2 G4 r4 / G2 G4 r4 sl / mp G4 r4 G+c4 r4 / G2 G4 r4 / fff G2 G4 r4 / G2 G4 r4 / G2 G4 r4 / G2 G4 r4 bf',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Cristo del Humilladero' },
-    texto: '# Cristo del Humilladero | Ramón Montoya |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'ff G2> A2 / A2.| r4 / pp G4 A4 G4 A4 / G2. r4 / ff A2> A2 / G2.| r4 / pp G4 A4 G4 A4 / G8 r8 ff A8. A16 A8 r8 r4 / A4 A4 A4 r4 / A4 A4 A4 r4 / G8 r8 r4 G8 r8 r4 / A8 r8 A8 r8 G8 r8 r4 / G4 G4 G4 r4 / G4 G4 G4 r4 / G8 r8 r4 G8 r8 r4 / A8 r8 G8 r8 A8 r8 r4 / ri pp A2 A2 / A4 A4 G4 A4 / G4 G8t G8t G8t G8 r8 A4 / G4 G8t G8t G8t G8 r8 r4 / G2 G2 / A4 A4 G4 G4< / A4 A8t A8t A8t A8 r8 r4 / A4 A8t A8t A8t A8| r8 r4 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / ri ff G4 r4 G4 r4 / G4.. G16 G8 r8 r4 / G4 r4 G4 r4 / c1 rf G4. G16 G16 G8 r8 r4 / G8t G8t G8t G8t G8t G8t G8 r4. / ri A8 r8 A8 r8 A8 r8 A8 r8 / A8 r8 A8 r8 A8 r8 r4 / G8 r8 G8 r8 G8 r8 G8 r8 / c1 rf G8 r8 G8 r8 G8 r8 r4 / c2 G8 r8 G8 r8 A8 r8 r4 / G2. r4 / G8 G16 G16 G8 G8 G8 G8 G8 G8 / G2. r4 / A4 A8. A16 A4 r4',
-    dudas: ['Faltan los compases 21 a 24: la numeración salta del 20 al 25. No se han inventado.',
-        'El silencio del SOLO no lleva número: se han puesto 8 compases, por la numeración (29 a 36).',
-        'Los compases 2 y 4 no llevan el silencio final; se ha puesto uno de negra.']
+    texto: '# Cristo del Humilladero | Ramon Montoya |  |  | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'ff G2> A2 / A2.| / pp G4 A4 G4 A4 / G2. sl / ff A2> A2 / G2.| r4 / pp G4 A4 G4 A4 / G8 r8 ff A8. A16 A8 r8 r4 sl / A4 A4 A4 r4 / A4 A4 A4 r4 / G8 r8 r4 G8 r8 r4 / A8 r8 A8 r8 G8 r8 r4 sl / G4 G4 G4 r4 / G4 G4 G4 r4 / G8 r8 r4 G8 r8 r4 / A8 r8 G8 r8 A8 r8 r4 sl / ri pp A2 A2 / A4 A4 G4 A4 / G4 G8t G8t G8t G8 r8 A4 / G4 G8t G8t G8t G8 r8 r4 sl / G2 G2 / A4 A4 G4 G4< / A4 A8t A8t A8t A8 r8 r4 / A4 A8t A8t A8t A8| r8 r4 sl / "SOLO" m8 / ri ff G4 r4 G4 r4 / G4.. G16 G8 r8 r4 / G4 r4 G4 r4 sl / 1a rf G4. G16 G16 G8 r8 r4 / G8t G8t G8t G8t G8t G8t G8 r4. / ri A8 r8 A8 r8 A8 r8 A8 r8 / A8 r8 A8 r8 A8 r8 r4 sl / G8 r8 G8 r8 G8 r8 G8 r8 / 1a rf G8 r8 G8 r8 G8 r8 r4 / 2a cf G8 r8 G8 r8 A8 r8 r4 / G2. r4 sl / G8 G16 G16 G8 G8 G8- G8- G8- G8 / G2. r4 / A4 A8. A16 A4 r4 bf',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Cristo del Amor' },
-    texto: '# Cristo del Amor | Alberto Escámez | Abraham Gamboa | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'pp A2 A4.. A16 / A2. r4 / A4 A8. A16 A4 A4 / A2. r4 / fff A4 A8. A16 A4 A4 / G1 / A8 r8 r4 A8 r8 r4 / A2. r4 / pp G4 G8. G16 G8 r8 r4 / A4 A8 A8 A8 r8 r4 / A4 A4 A2 / A4 A4 A2 / G4 G4 G2 / G4 G8. G16 G8 r8 r4 / G8 r8 r4 G8 r8 r4 / A2. r4 / A8 r8 A8t A8t A8t A8 A8 A8 A8 / G8 r8 A4 G8 r8 A4 / G8 r8 A4 G8 r8 r4 / A8 r8 A8t A8t A8t A8 A8 A8 A8 / G8 r8 A4 G8 r8 A4 / G8 r8 A4 G8 r8 r4 / G4 G8. G16 G8 r8 r4 / A4 G8 G8 A8 r8 r4 / G4 G4 A4 A4 / G2. r4 / A2 A2 / G2. r4 / G8 r8 r4 G8 r8 r4 / A2. r4 / A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / A4 A4 A4 A4 / G2. r4 / G2~ G8t G8t G8t G8t G8t G8t / G2~ G8t G8t G8t G8t G8t G8t / G4 G4 G4 G4 / A2. r4 / pp A4 G4 A4 A4 / G4 G8. G16 G8 r8 r4 / G4 A4 G4 G4 / G4 G8. G16 G8 r8 r4 / A4 G4 A4 A4 / G4 G8. G16 G8 r8 r4 / G4 A4 G4 G4 / A2. r4 / fff A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / G2. G4 / A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1',
-    dudas: ['Compases 12 y 13: están corregidos a bolígrafo. Se han puesto negra, negra y blanca, como en el 11.',
-        'Compás 4: no lleva silencio final; se ha puesto uno de negra.',
-        'Compás 9: la última nota no lleva corchete; se ha puesto corchea, que es lo que cuadra.']
+    texto: '# Cristo del Amor | Alberto Escamez | Abraham Gamboa | Archivo Banda Jesus Nazareno | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'pp A2 A4.. A16 / A2. r4 / A4 A8. A16 A4 A4 / A2. / fff A4 A8. A16 A4 A4 / G1 sl / A8 r8 r4 A8 r8 r4 / A2. r4 / pp G4 G8. G16 G4 r8 r4 / A4 A8 A8 A8 r8 r4 / A4 A4 A2 / A4 A4 A2 sl / G4 G4 G2 / G4 G8. G16 G8 r8 r4 / G8 r8 r4 G8 r8 r4 / A2. r4 / A8 r8 A8t A8t A8t A8- A8- A8- A8 / G8 r8 A4 G8 r8 A4 sl / G8 r8 A4 G8 r8 r4 / A8 r8 A8t A8t A8t A8- A8- A8- A8 / G8 r8 A4 G8 r8 A4 / G8 r8 A4 G8 r8 r4 / G4 G8. G16 G8 r8 r4 / A4 G8 G8 A8 r8 r4 sl / G4 G4 A4 A4 / G2. r4 / A2 A2 / G2. r4 / G8 r8 r4 G8 r8 r4 / A2. r4 sl / A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / A4 A4 A4 A4 / G2. r4 / G2~ G8t G8t G8t G8t G8t G8t / G2~ G8t G8t G8t G8t G8t G8t sl / G4 G4 G4 G4 / A2. r4 / pp A4 G4 A4 A4 / G4 G8. G16 G8 r8 r4 / G4 A4 G4 G4 / G4 G8. G16 G8 r8 r4 sl / A4 G4 A4 A4 / G4 G8. G16 G8 r8 r4 / G4 A4 G4 G4 / A2. r4 / fff A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t sl / G2. G4 / A4 A8. A16 A4 r4 / m4 bf',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Cachorro' },
-    texto: '# Cachorro | Ramón Montoya | Abraham Gamboa | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'ff G2. r4 / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2. r4 / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2 G4. r8 / G2 G4. r8 / G4 G4 G4 G4 / G2. r4 / G2. r4 / G2. r4 / G8 r4. G8 r4. / G4 G8. G16 G4 r4 / pp G2 A2 / A2. r4 / A4 A8 r8 r2 / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / A4 A8 r8 r2 / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / ff G2 A4 G4 / A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / pp G2.< G4 / G2. G4 / G2. G4| / ff G2. r4 / A2 G2 / G2. r4 / pp A2 G2 / G8 r8 G16 r16 r16 G16 G8 r8 r4 / ff A2 G2 / G2. r4 / G2 A4 G4 / ff A4 A8. A16 A4 r4',
-    dudas: ['La hoja pone «Trompeta 1ª». Se ha metido en 3ª voz porque así se ha indicado.',
-        'Compás 29: el silencio está solo; se ha puesto de compás entero.']
+    texto: '# Cachorro | Ramon Montoya | Abraham Gamboa |  | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'ff G2. r4 / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2. r4 sl / G2. r4 / G4 G4 G4 G4 / G2. r4 / G2 G4. r8 / G2 G4. r8 / G4 G4 G4 G4 sl / G2. r4 / G2. r4 / G2. r4 / G8 r4. G8 r4. / G4 G8. G16 G4 r4 / pp G2 A2 sl / A2. r4 / A4 A8 r8 r2 / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / A4 A8 r8 r2 sl / G4 G8. G16 G8 r8 r4 / G2 A2 / A2. r4 / ff G2 A4 G4 / A4 A8. A16 A4 r4 / mf r2 sl / m7 / pp G2.< G4 / G2. G4 / G2. G4 / ff G2.| r4 / A2 G2 sl / G2. r4 / pp A2 G2 / G8 r8 G16 r16 r16 G16 G8 r8 r4 / ff A2 G2 / G2. r4 sl / G2 A4 G4 / ff A4 A8. A16 A4 r4 bf',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'El Dios de la vida' },
-    texto: '# El Dios de la vida | Abraham Gamboa Reina |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'pp r2 A2 / A4 A4 A4 A4 / r1 / ff G2 A2 / G2 G2 / A8 A4 A8 G4 G4 / A2 A2 / G2. r4 / A2 G2 / A8 r8 A8 r8 A8 r8 A8 r8 / A2 G2 / r1 / A4 A4 A4 A4 / A4 A4 A4 A4 / G2 r2 / pp A2. r4 / G2 A8 r4. / A2< G2 / A2 G2| / G2 A2 / G2 G2 / A8 A4 A8 G4 G4 / A2 A2 / A2 G2 / A2 G2 / A2 G2 / A2.< r4|',
-    dudas: ['Se ha terminado en el compás 27, donde pone FIN a mano. Debajo hay un silencio de 26 compases y parece que la marcha sigue en otra hoja.',
-        'Los compases 3 y 12 están vacíos en el papel: se han puesto en silencio. En el 15, 16, 17 y 27 se ha completado con silencios.',
-        'El regulador de crecer está entre dos pentagramas: se ha puesto en los compases 18 y 19.']
+    texto: '# El Dios de la vida | Abraham Gamboa Reina |  |  | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'pp r2 A2 / A4 A4 A4 A4 / sl / ff G2 A2 / G2 G2 / A8 A4 A8 G4 G4 sl / A2 A2 / G2. r4 / A2 G2 sl / A8 r8 A8 r8 A8 r8 A8 r8 / A2 G2 / sl / A4 A4 A4 A4 / A4 A4 A4 A4 / G2< x2| sl / pp A2.< / G2| A8 / A2 G2 sl / A2 G2 / G2 A2 / G2 G2 sl / A8 A4 A8 G4 G4 / A2 A2 / A2 G2 sl / A2 G2 / A2 G2 / A2.< x4| fin sl / m26 ab',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'En tu nombre' },
-    texto: '# En tu nombre | Abraham Gamboa |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'pp A8 r8 A8 r8 A8 r8 r4 / A8 r8 A8 r8 A8 r8 r4 / A4 G4 A4 A4 / A2. r4 / A4 G4 A4 A4 / G1< / fff A4| A4 A4 r4 / A4 A4 A4 r4 / G4 A4 G8 A8 r4 / G4 A4 G8 A8 r4 / G4 G2. / pp A4 A2. / fff G8t G8t G8t G2. / A8t A8t A8t A2. / pp G2. r4 / A2. r4 / A8 r8 A8 r8 A8 r8 r4 / A8 r8 A8 r8 A8 r8 r4 / r1 / r1 / G8. G16 G2. / A8. A16 A2. / A4 A4 A4 G4 / A2. r4 / fff A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / G2. r4 / G2. r4 / ppp A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1 / r1',
-    dudas: ['Compases 1, 2, 17 y 18: falta un silencio de corchea para que cuadren; se ha añadido.',
-        'Compases 13 y 14: las tres notas unidas no llevan el 3, pero solo cuadran como tresillo.',
-        'Compases 4, 15, 16, 24, 27, 28 y 29: se han completado con un silencio de negra.']
+    texto: '# En tu nombre | Abraham Gamboa |  | Archivo musical Niño Trieto | lento | 3 | 4/4 | -4 |  | exacta' + '\n' +
+        'pp A8 r8 A8 r8 A8 r4 / A8 r8 A8 r8 A8 r4 / A4 G4 A4 A4 / A2. / A4 G4 A4 A4 / G1< x2| sl / fff A4 A4 A4 r4 / A4 A4 A4 r4 / G4 A4 G8 A8 r4 / G4 A4 G8 A8 r4 / G4 G2. / pp A4 A2. sl / fff G8T G8T G8T G2. / A8T A8T A8T A2. / pp G2. / A2. / A8 r8 A8 r8 A8 r4 / A8 r8 A8 r8 A8 r4 sl / r2 / r2 / G8. G16 G2. / A8. A16 A2. / A4 A4 A4 G4 / A2. sl / fff A2~ A8t A8t A8t A8t A8t A8t / A2~ A8t A8t A8t A8t A8t A8t / G2. / G2. / ppp A4 A8. A16 A4 / m25 bf',
+    dudas: []
 }, {
-    voz: 1, tipo: 'lento',
+    voz: 1, tipo: 'lento', cambia: 1,
     leida: { titulo: 'Duerme mi niño' },
-    texto: '# Duerme mi niño | Abraham Gamboa Reina |  | Marcha lenta | lento | 3 | 4/4 | -4 | 65' + '\n' +
-        'fff d4 A4 A4 A4 / A2. r4 / d4 A4 A4 A4 / fff A1 / fff A4 A4 d4 A4 / A4 A4 d4 A4 / d1 / rf A2 r2 / fff A8 A8 r8 A8 r8 G8 r8 A8 / ri fff A2. r4 / r8 A8 A8 r8 A8 r8 G8 r8 / A1 / A8 A8 A4 G4 A4 / A8 A8 A4 G4 A4 / A2 A2 / A2 r2 / rf r1 / r1 / A4 A4 A4 r4 / A4 A4 A4 r4 / A2. A4 / A2 r2 / pp A2 r2 / A2 r2 / A2 A2 / A2 r2 / fff d4 A4 A4 A4 / r1 / d4 A4 A4 A4 / r1 / fff A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 r8 / A1 / A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 r8 / A4 A8. A16 A4 r4 / r1 / r1 / r1 / r1',
-    dudas: ['La hoja pone «Trompeta 1ª». Se ha metido en 3ª voz porque así se ha indicado.',
-        'Compases 17, 18, 28 y 30: están vacíos en el papel; se han puesto en silencio.',
-        'Compases 9, 13 y 14: hay un puntillo que no cuadra con el compás; no se ha puesto.',
-        'Compases 2, 8, 16, 22, 23, 24, 26, 31, 33 y 34: se han completado con silencios.']
+    texto: '# Duerme mi niño | Abraham Gamboa Reina |  | Obra dedicada a lo mas importante, los niños. Y contra el maltrato infantil. | lento | 3 | C | -4 |  | exacta' + '\n' +
+        'fff d4 A4 A4 A4 / A2. r8 / d4 A4 A4 A4 / fff A1 sl / fff A4 A4 d4 A4 / A4 A4 d4 A4 / d1 / rf A2 r8 / fff A8 A8 r8 A8. r8 G8 r8 A8 sl / ri fff A2. r4 / r8 A8 A8 r8 A8 r8 G8 r8 / A1 / A8 A8. A4 G4 A4 / A8 A8. A4 G4 A4 sl / A2 A2 / A2 / rf / / A4 A4 A4 r4 sl / A4 A4 A4 r4 / A2. A4 / A2 r8 / pp A2 r4 / A2 sl / A2 A2 / A2 / fff d4 A4 A4 A4 / / d4 A4 A4 A4 / sl / fff A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 / A1 / A16 A16 r8 A16 A16 r8 A16 A16 r8 A16 A16 / A4 A8. A16 A4 / m4 bf',
+    dudas: []
 }];
 
 var PT_FOTO_PETICION = 'Eres un copista musical experto. Las imágenes son fotos de una partitura, en orden de página. Transcribe una sola voz, compás a compás, exactamente como está escrita. No completes de memoria ni corrijas la música.\n' +
@@ -256,8 +182,9 @@ function ptFotoPreparadas() {
     return PT_PREPARADAS.map(function(x, i) {
         if ((x.tipo || 'ordinario') !== pt.tipo) return ''; // cada una en su apartado
         var g = ptFotoGuardada(x);
-        if (g && g.m.voces[x.voz].notas.length) return '';
-        return '<button type="button" class="pt-borrador" onclick="ptFotoPreparada(' + i + ')">🎺 «' + esc(x.leida.titulo) + '», ' + PT_VOCES[x.voz] + ': pasada de la foto. Toca para revisarla y guardarla</button>';
+        var otra = g && x.cambia && !ptExacta(g.m.voces[x.voz].notas); // la guardada no es la copia exacta
+        if (g && g.m.voces[x.voz].notas.length && !otra) return '';
+        return '<button type="button" class="pt-borrador" onclick="ptFotoPreparada(' + i + ')">🎺 «' + esc(x.leida.titulo) + '», ' + PT_VOCES[x.voz] + (x.cambia ? ': copia exacta de la hoja. Toca para revisarla y guardarla' : ': pasada de la foto. Toca para revisarla y guardarla') + '</button>';
     }).join('');
 }
 
@@ -266,6 +193,18 @@ function ptFotoPreparada(i) {
     ptFotoOlvidar();
     if (x.texto) {
         var l = ptPegarLeer(x.texto)[0];
+        if (x.cambia && g && g.m.voces[x.voz].notas.length) {
+            // Se cambia solo esta voz; las demás se quedan como están
+            var lista = pt.lista;
+            pt.lista = [];
+            l = ptPegarLeer(x.texto)[0];
+            pt.lista = lista;
+            l.id = g.id;
+            l.m.voces = ptCopia(g.m.voces).map(function(v, k) { return k === x.voz ? l.m.voces[k] : v; });
+            l.m.tempo = g.m.tempo;
+            l.m.titulo = g.m.titulo;
+            l.m.autor = g.m.autor || l.m.autor;
+        }
         if (l.fallos.length) return alert('No se puede añadir: ' + l.fallos.join('; '));
         ptAbrir(l.id, l.m, true, x.voz);
         ptFoto.dudas = x.dudas;
@@ -290,9 +229,12 @@ function ptFotoPreparada(i) {
 // y sigue con los compases separados por «/». Nota: letra y figura (G4 = Sol negra, c8 = Do agudo corchea, r2 = silencio de blanca).
 // Mayúscula: de Do a Si centrales; minúscula: la octava de arriba; ' sube otra y , baja. Delante, ^ _ = para las alteraciones. G+c4: dos notas a la vez.
 // Detrás: . puntillo, t tresillo, ~ unida, < crece, > disminuye, | acaba regulador, ( ) ligadura, ! acento, * picado, @ calderón.
-// Sueltos: matices (pp, ff...), ri y rf (repetición), c1 y c2 (casillas).
+// Sueltos: matices (pp, ff...), ri y rf (repetición), 1a y 2a (casillas).
+// Si la primera línea acaba en «| exacta», no se completa ni se corrige nada. Entonces valen también: compás C, sin velocidad, compases vacíos,
+// T (tresillo sin el 3), x4 (hueco que no se ve), m25 (silencio de 25 compases) y, sueltos, sl (fin de pentagrama), bf (barra final), fin (pone FIN), cf (acaba la casilla),
+// ab (sin barra al acabar) y "TEXTO" debajo de la nota siguiente. Una nota con - detrás sigue unida a la siguiente.
 function ptPegarNota(t) {
-    var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})(t?)([~<>|()!*@]*)$/.exec(t);
+    var x = /^([\^_=]?)(r|[A-Ga-g][',]*)(?:\+([A-Ga-g][',]*))?(1|2|4|8|16|32)(\.{0,3})([tT]?)([~<>|()!*@-]*)$/.exec(t);
     if (!x) return null;
     var altura = function(a) {
         var o = a[0] === a[0].toUpperCase() ? 4 : 5;
@@ -304,27 +246,34 @@ function ptPegarNota(t) {
     if (x[1]) n.a = { '^': '#', _: 'b', '=': 'n' }[x[1]];
     if (x[5]) n.q = x[5].length;
     if (x[6]) n.t = 1;
-    x[7].split('').forEach(function(c) { if (c) n[{ '~': 'lg', '<': 'cr', '>': 'dm', '|': 'rg', '(': 'si', ')': 'sf', '!': 'ac', '*': 'st', '@': 'ca' }[c]] = 1; });
+    if (x[6] === 'T') n.sn = 1;
+    x[7].split('').forEach(function(c) { if (c) n[{ '~': 'lg', '<': 'cr', '>': 'dm', '|': 'rg', '(': 'si', ')': 'sf', '!': 'ac', '*': 'st', '@': 'ca', '-': 'ub' }[c]] = 1; });
     return n;
 }
 
 function ptPegarLeer(texto) {
     return texto.split(/^\s*#/m).slice(1).map(function(bloque) {
         var corte = bloque.indexOf('\n'), d = bloque.slice(0, corte < 0 ? undefined : corte).split('|').map(function(x) { return x.trim(); }), fallos = [];
-        var tono = PT_FOTO_TONOS[+d[7]], voz = +d[5] - 2;
+        var tono = PT_FOTO_TONOS[+d[7]], voz = +d[5] - 2, exacta = d[9] === 'exacta', comoC = exacta && d[6] === 'C';
+        if (comoC) d[6] = '4/4';
         if (!d[0]) fallos.push('falta el título');
         if (['ordinario', 'lento'].indexOf(d[4]) === -1 || !PT_VOCES[voz] || PT_COMPASES.indexOf(d[6]) === -1 || !tono) fallos.push('la primera línea no está completa');
         var compases = (corte < 0 ? '' : bloque.slice(corte)).split('/').map(function(c, k) {
-            var o = { notas: [] }, matiz = '';
+            var o = { notas: [] }, matiz = '', texto = '';
             c.trim().split(/\s+/).forEach(function(t) {
                 if (!t) return;
                 if (t === 'ri' || t === 'rf') o[t] = 1;
-                else if (t === 'c1' || t === 'c2') o.casilla = +t[1];
+                else if (t === '1a' || t === '2a') o.casilla = +t[0];
+                else if (exacta && ['sl', 'bf', 'fin', 'ab', 'cf'].indexOf(t) !== -1) o[t] = 1;
+                else if (exacta && /^"[^"]+"$/.test(t)) texto = t.slice(1, -1);
                 else if (PT_MATICES.indexOf(t) !== -1) matiz = t;
                 else {
-                    var n = ptPegarNota(t);
+                    var hueco = exacta && /^x(1|2|4|8|16)(\|?)$/.exec(t), juntos = exacta && /^m(\d{1,3})$/.exec(t);
+                    var n = hueco ? { p: 'r', d: +hueco[1], oc: 1 } : juntos ? { p: 'r', d: 1, mr: +juntos[1] } : ptPegarNota(t);
+                    if (hueco && hueco[2]) n.rg = 1;
                     if (!n) return fallos.push('compás ' + (k + 1) + ': no se entiende «' + t + '»');
                     if (matiz) { n.dn = matiz; matiz = ''; }
+                    if (texto) { n.tx = texto; texto = ''; }
                     o.notas.push(n);
                 }
             });
@@ -332,7 +281,18 @@ function ptPegarLeer(texto) {
         });
         var m = { titulo: ptFotoTexto(d[0], 120), tipo: d[4], subtitulo: ptFotoTexto(d[3], 160), autor: ptFotoTexto(d[1], 120), arreglos: ptFotoTexto(d[2], 160), compas: d[6], tempo: Math.max(30, Math.min(220, +d[8] || 90)), tono: tono, anacrusa: 0,
             voces: PT_VOCES.map(function(n) { return { nombre: n, notas: [] }; }) };
-        if (!fallos.length) {
+        if (comoC) m.cc = 1;
+        if (exacta && !d[8]) { m.tempo = d[4] === 'lento' ? 65 : 110; m.sinTempo = 1; }
+        if (!fallos.length && exacta) {
+            compases.forEach(function(c) {
+                var suyas = c.notas.length ? c.notas : [{ p: 'r', d: 1, oc: 1 }], fin = suyas[suyas.length - 1];
+                if (c.ri) suyas[0].ri = 1;
+                if (c.casilla) suyas[0]['c' + c.casilla] = 1;
+                ['rf', 'sl', 'bf', 'fin', 'cf'].forEach(function(s) { if (c[s]) fin[s] = 1; });
+                if (!c.ab) fin.fc = 1;
+                m.voces[voz].notas = m.voces[voz].notas.concat(suyas);
+            });
+        } else if (!fallos.length) {
             var r = ptFotoNotas({ compases: compases }, m, true);
             m.voces[voz].notas = r.notas;
             fallos = r.dudas;
