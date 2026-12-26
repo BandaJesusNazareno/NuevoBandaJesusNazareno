@@ -7,7 +7,9 @@
 //   2. App Check: registrar la aplicación web con una clave de reCAPTCHA Enterprise para el dominio de la página.
 //   3. Pegar aquí esa clave de sitio. Es pública, no es una contraseña.
 var PT_FOTO_CLAVE = '6LdHclEuAAAAAO_NCh6rE1FZbwomQYVJ7fX4imQq';
-var PT_FOTO_MODELOS = ['gemini-4-hydrogen', 'gemini-3.8-flash']; // el segundo, por si el primero no está disponible
+// Google deja a veces una petición colgada: si no contesta a tiempo se lanza el intento siguiente y vale el primero que responda
+var PT_FOTO_MODELOS = ['gemini-helium', 'gemini-helium', 'gemini-4-hydrogen'];
+var PT_FOTO_ESPERA = 40000, PT_FOTO_TOPE = 170000;
 var PT_FOTO_SDK = 'https://www.gstatic.com/firebasejs/13.5.0/';
 var PT_FOTO_TONOS = { '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A' };
 var PT_FOTO_ANACRUSAS = [12, 24, 36, 48, 72, 96];
@@ -217,43 +219,89 @@ function ptFotoConectar() {
     return ptFoto.ia;
 }
 
-function ptFotoPedir(c, partes, k) {
-    // Con el nivel medio lee igual de bien que con el alto y tarda la cuarta parte
-    var modelo = c.lib.getGenerativeModel(c.ia, { model: PT_FOTO_MODELOS[k], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MEDIUM' } } }, { timeout: 290000 });
-    return modelo.generateContent([PT_FOTO_PETICION].concat(partes)).then(function(r) { return JSON.parse(r.response.text()); }).catch(function(err) {
-        if (k + 1 < PT_FOTO_MODELOS.length && /\b(404|429|503)\b/.test(String(err && err.message))) return ptFotoPedir(c, partes, k + 1);
-        throw err;
+function ptFotoIntento(c, partes, k) {
+    // El nivel medio lee igual de bien que el alto en mucho menos tiempo; con el bajo no va más deprisa
+    var modelo = c.lib.getGenerativeModel(c.ia, { model: PT_FOTO_MODELOS[k], generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingLevel: 'MEDIUM' } } }, { timeout: PT_FOTO_TOPE });
+    return modelo.generateContent([PT_FOTO_PETICION].concat(partes)).then(function(r) { return JSON.parse(r.response.text()); });
+}
+
+function ptFotoPedir(c, partes) {
+    return new Promise(function(ok, mal) {
+        var lanzados = 0, fallidos = 0, reloj = null, hecho = false, tope = setTimeout(function() { acabar(mal, { aviso: 'Google está tardando demasiado en contestar.' }); }, PT_FOTO_TOPE);
+        function acabar(f, x) {
+            if (hecho) return;
+            hecho = true;
+            clearTimeout(reloj);
+            clearTimeout(tope);
+            document.removeEventListener('visibilitychange', volver);
+            f(x);
+        }
+        function lanzar() {
+            clearTimeout(reloj);
+            if (hecho || lanzados >= PT_FOTO_MODELOS.length) return;
+            ptFotoIntento(c, partes, lanzados++).then(function(x) { acabar(ok, x); }, function(err) {
+                console.warn('Intento de lectura fallido:', err);
+                fallidos++;
+                if (fallidos === PT_FOTO_MODELOS.length) acabar(mal, err);
+                else if (fallidos === lanzados) lanzar();
+            });
+            reloj = setTimeout(lanzar, PT_FOTO_ESPERA);
+        }
+        // Al salir de la aplicación el móvil puede cortar la petición: al volver se lanza otra
+        function volver() { if (!document.hidden) lanzar(); }
+        document.addEventListener('visibilitychange', volver);
+        lanzar();
     });
 }
 
 function ptFotoLeer(archivos, nueva) {
-    var aviso = document.createElement('div'), inicio = Date.now(), abierta = pt.m, voz = pt.voz, blobs;
+    var aviso = document.createElement('div'), abierta = pt.m, voz = pt.voz, luz = null, reloj = null, blobs = null;
     ptFoto.leyendo = true;
     ptParar();
     aviso.className = 'modal';
     aviso.style.display = 'flex';
     aviso.setAttribute('role', 'status');
-    aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p></p></div>';
     document.body.appendChild(aviso);
-    var reloj = setInterval(function() { aviso.querySelector('p').textContent = Math.round((Date.now() - inicio) / 1000) + ' segundos. No cierres la aplicación.'; }, 1000);
-    Promise.all(archivos.map(ptFotoReducir)).then(function(b) {
-        blobs = b;
-        return Promise.all([ptFotoConectar(), Promise.all(b.map(ptFotoParte))]);
-    }).then(function(r) { return ptFotoPedir(r[0], r[1], 0); }).then(function(leida) {
-        if (!leida || leida.error) throw { aviso: 'No se ha podido leer: ' + ptFotoTexto(leida && leida.error, 200) };
-        if (!nueva && (pt.m !== abierta || pt.voz !== voz)) throw { aviso: 'Has cambiado de partitura mientras se leía la foto. Vuelve a intentarlo.' };
-        ptFotoOlvidar();
-        ptFoto.urls = blobs.map(function(b) { return URL.createObjectURL(b); });
-        ptFotoPoner(leida, nueva);
-    }).catch(function(err) {
-        console.error('Error al leer la foto:', err);
-        var t = String(err && err.message);
-        alert(err && err.aviso || (/\b429\b/.test(t) ? 'Se ha llegado al límite de lecturas. Prueba más tarde.' :
-            /app-?check|recaptcha|\b40[13]\b|api-not-enabled/i.test(t) ? 'Firebase no ha dado permiso para leer la foto. Hay que revisar AI Logic y App Check.' :
-            'No se ha podido leer la foto. Comprueba tu conexión y prueba otra vez.'));
-    }).then(function() {
+    // Que no se apague la pantalla mientras lee
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l) { if (ptFoto.leyendo) luz = l; else l.release(); }).catch(function() {});
+
+    function cerrar() {
         clearInterval(reloj);
+        if (luz) luz.release().catch(function() {});
         aviso.remove();
         ptFoto.leyendo = false;
-    });
+    }
+    function leer() {
+        var inicio = Date.now();
+        aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>Leyendo la partitura…</h3><p>Suele tardar menos de un minuto.</p></div>';
+        reloj = setInterval(function() {
+            var s = Math.round((Date.now() - inicio) / 1000);
+            aviso.querySelector('p').textContent = s + ' segundos. ' + (s < 45 ? 'Suele tardar menos de un minuto.' : 'Está tardando más de lo normal; se está probando otra vez.') + ' No salgas de la aplicación.';
+        }, 1000);
+        (blobs ? Promise.resolve(blobs) : Promise.all(archivos.map(ptFotoReducir))).then(function(b) {
+            blobs = b;
+            return Promise.all([ptFotoConectar(), Promise.all(b.map(ptFotoParte))]);
+        }).then(function(r) { return ptFotoPedir(r[0], r[1]); }).then(function(leida) {
+            if (!leida || leida.error) throw { aviso: 'No se ha podido leer: ' + ptFotoTexto(leida && leida.error, 200) };
+            if (!nueva && (pt.m !== abierta || pt.voz !== voz)) throw { aviso: 'Has cambiado de partitura mientras se leía la foto.' };
+            ptFotoOlvidar();
+            ptFoto.urls = blobs.map(function(b) { return URL.createObjectURL(b); });
+            ptFotoPoner(leida, nueva);
+            cerrar();
+        }).catch(function(err) {
+            console.error('Error al leer la foto:', err);
+            clearInterval(reloj);
+            var t = String(err && err.message || ''), texto = err && err.aviso || (/\b429\b/.test(t) ? 'Se ha llegado al límite gratuito de lecturas. Prueba más tarde.' :
+                /app-?check|recaptcha|\b40[13]\b|api-not-enabled/i.test(t) ? 'Firebase no ha dado permiso para leer la foto.' :
+                /\b50\d\b/.test(t) ? 'El servicio de Google está saturado ahora mismo.' : 'No se ha podido leer la foto. Comprueba tu conexión.');
+            var codigo = (t.match(/\[(\d{3})/) || [])[1];
+            // La foto no se pierde: se puede volver a intentar con la misma
+            aviso.innerHTML = '<div class="picar-mensaje"><div class="picar-icono">🎼</div><h3>No ha salido</h3><p>' + esc(texto) + (codigo ? ' (error ' + codigo + ')' : '') + '</p>' +
+                '<button type="button" class="btn-accion-principal picar-boton">Probar otra vez</button><button type="button" class="btn-secundario picar-boton">Cerrar</button></div>';
+            var botones = aviso.querySelectorAll('button');
+            botones[0].onclick = leer;
+            botones[1].onclick = cerrar;
+        });
+    }
+    leer();
 }
