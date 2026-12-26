@@ -45,7 +45,7 @@ function actualizarVisibilidadAdmin() {
     document.querySelectorAll(".admin-only").forEach(function(el) {
         if (!esAdmin) {
             el.style.display = "none";
-        } else if (el.id === "barraAdminExtra") {
+        } else if (el.classList.contains("menu-opcion")) {
             el.style.display = "flex";
         } else {
             el.style.display = "block";

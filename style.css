@@ -75,10 +75,6 @@ body {
     padding: 16px 15px 8px;
 }
 
-.barra-admin-extra {
-    justify-content: center;
-    padding: 2px 15px 10px;
-}
 
 .btn-accion-principal {
     background: linear-gradient(180deg, #5c121e 0%, #380911 100%);
@@ -933,6 +929,48 @@ body {
 .porcentaje.medio { border-color: #eab308; color: #fde047; }
 
 .porcentaje.bajo { border-color: #ef4444; color: #fca5a5; }
+
+/* Menú lateral */
+.header { padding-left: 74px; padding-right: 74px; }
+
+.btn-menu { position: absolute; top: 50%; left: 14px; z-index: 2; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; transform: translateY(-50%); background: rgba(0, 0, 0, 0.28); border: 1.5px solid #d99f38; border-radius: 14px; color: #ffd876; cursor: pointer; }
+
+.fondo-menu { position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, 0.65); opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+
+.menu-lateral { position: fixed; top: 0; bottom: 0; left: 0; z-index: 9001; width: min(300px, 80vw); padding: calc(18px + env(safe-area-inset-top)) 16px 18px; box-sizing: border-box; overflow-y: auto; background: linear-gradient(180deg, #45060f 0, #27030a 86px, #0a1426 87px, #060f1e 100%); border-right: 2px solid #d99f38; box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6); transform: translateX(-105%); visibility: hidden; transition: transform 0.25s ease, visibility 0.25s; }
+
+body.menu-abierto { overflow: hidden; }
+
+body.menu-abierto .fondo-menu { opacity: 1; visibility: visible; }
+
+body.menu-abierto .menu-lateral { transform: none; visibility: visible; }
+
+.menu-cabecera { display: flex; justify-content: space-between; align-items: center; height: 48px; margin-bottom: 38px; color: #ffd876; font-size: 1.45rem; }
+
+.btn-menu-cerrar { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; background: none; border: 1px solid rgba(217, 159, 56, 0.6); border-radius: 12px; color: #ffd876; cursor: pointer; }
+
+.menu-opcion { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 14px; margin-bottom: 10px; background: #10233f; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 14px; color: #fff6e2; font-size: 1.15rem; font-weight: 600; text-align: left; cursor: pointer; }
+
+.menu-opcion span { font-size: 1.35rem; line-height: 1; }
+
+.menu-opcion:hover, .menu-opcion:active { background: linear-gradient(180deg, #6b0c19, #3b050d); color: #ffd876; }
+
+.btn-menu:focus-visible, .btn-menu-cerrar:focus-visible, .menu-opcion:focus-visible { outline: 2px solid #ffe08a; outline-offset: 2px; }
+
+.btn-picar-principal { padding: 14px 46px; font-size: 1.2rem; }
+
+@media (max-width: 480px) {
+    .header { padding-left: 66px; padding-right: 8px; }
+    .btn-menu { left: 9px; width: 46px; height: 46px; }
+    .header-brand { gap: 9px; justify-content: flex-start; }
+    .header-titles { text-align: left; }
+    .header-titles h1 { font-size: clamp(0.8rem, 4.2vw, 1.3rem); }
+    .header-titles p { font-size: clamp(0.8rem, 3.6vw, 1.1rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-lateral, .fondo-menu { transition: none; }
+}
 
 /* Reiniciar asistencias */
 .zona-reinicio { margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: center; }

@@ -97,3 +97,30 @@
         }, 100);
     };
 })();
+
+// ---------- Menú lateral ----------
+function alternarMenu() {
+    if (document.body.classList.contains('menu-abierto')) cerrarMenu();
+    else abrirMenu();
+}
+
+function abrirMenu() {
+    document.body.classList.add('menu-abierto');
+    var menu = document.getElementById('menuLateral');
+    menu.inert = false;
+    menu.querySelector('.menu-opcion').focus({ preventScroll: true });
+    document.getElementById('btnMenu').setAttribute('aria-expanded', 'true');
+}
+
+function cerrarMenu() {
+    if (!document.body.classList.contains('menu-abierto')) return;
+    document.body.classList.remove('menu-abierto');
+    document.getElementById('menuLateral').inert = true;
+    var btn = document.getElementById('btnMenu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.focus({ preventScroll: true });
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') cerrarMenu();
+});
