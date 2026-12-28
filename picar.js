@@ -118,11 +118,17 @@ function picarEmpezar() {
     if (!picarComprobar()) return;
     var yo = picarMovil();
     picarPintar('<p class="picar-ayuda">' + (yo ? 'Hola, <strong>' + esc(yo.nombre) + '</strong>. ' : '') + 'Apunta con la cámara al QR de la banda.</p>' +
-        '<div class="picar-visor"><video id="videoPicar" playsinline muted></video><span class="picar-marco"></span></div>' +
+        '<div class="picar-visor"><video id="videoPicar" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video><span class="picar-marco"></span></div>' +
         '<p id="avisoCamara" class="picar-ayuda"></p>');
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return picarSinCamara();
     var turno = picarCamara = { activa: true };
+    // La app antigua (APK) se queda en blanco sin dar error: si no llega imagen, se explica qué hacer
+    turno.vigia = setTimeout(function() {
+        if (!turno.activa || turno.imagen) return;
+        if (PICAR_APK || turno.flujo) picarSinCamara();
+        else picarEl('avisoCamara').textContent = 'Si el móvil te pregunta, pulsa «Permitir» para usar la cámara.';
+    }, PICAR_APK ? 4000 : 8000);
     Promise.all([
         picarCargarScript('jsQR.js'),
         navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function(flujo) {
@@ -133,7 +139,8 @@ function picarEmpezar() {
         if (!turno.activa) return;
         var video = picarEl('videoPicar');
         video.srcObject = turno.flujo;
-        video.play();
+        Promise.resolve(video.play()).catch(function(err) { console.log('El vídeo no arranca:', err); });
+        setTimeout(function() { if (turno.activa && !turno.imagen) picarSinCamara(); }, 6000);
         picarLeer(video, turno);
     }).catch(function(err) {
         console.log('Cámara no disponible:', err);
@@ -141,9 +148,12 @@ function picarEmpezar() {
     });
 }
 
+var PICAR_APK = /; wv\)/.test(navigator.userAgent); // la página abierta dentro de otra app
+
 function picarSinCamara() {
-    picarMensaje('📷', 'No se puede abrir la cámara',
-        'Da permiso a la cámara y prueba otra vez. Si no te lo pide, cierra esta app, abre la cámara normal de tu móvil, apunta al QR y pulsa el enlace que sale.',
+    picarMensaje('📷', PICAR_APK ? 'Pica con la cámara del móvil' : 'No se puede abrir la cámara',
+        PICAR_APK ? 'Esta es la app antigua y no deja usar la cámara. Ciérrala, abre la cámara normal de tu móvil, apunta al QR y pulsa el enlace que sale.' :
+            'Da permiso a la cámara y prueba otra vez. Si no te lo pide, cierra esta app, abre la cámara normal de tu móvil, apunta al QR y pulsa el enlace que sale.',
         picarBoton('Probar otra vez', 'picarEmpezar()'));
 }
 
@@ -151,6 +161,7 @@ function picarPararCamara() {
     if (!picarCamara) return;
     picarCamara.activa = false;
     clearTimeout(picarCamara.espera);
+    clearTimeout(picarCamara.vigia);
     if (picarCamara.flujo) picarCamara.flujo.getTracks().forEach(function(t) { t.stop(); });
     picarCamara = null;
 }
@@ -169,6 +180,7 @@ function picarLeer(video, turno) {
     (function paso() {
         if (!turno.activa) return;
         if (video.videoWidth) {
+            turno.imagen = true;
             var escala = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
             lienzo.width = Math.round(video.videoWidth * escala);
             lienzo.height = Math.round(video.videoHeight * escala);
