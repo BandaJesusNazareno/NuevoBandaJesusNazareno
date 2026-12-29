@@ -44,9 +44,12 @@ def permitir():
             a, b, c, d = map(int, m.groups()); sh(f'input tap {(a+c)//2} {(b+d)//2}'); return True
         time.sleep(1)
     return False
-PIDE = "navigator.mediaDevices.getUserMedia({%s:true}).then(s=>{const t=s.getTracks()[0].label;s.getTracks().forEach(t=>t.stop());return 'BIEN '+t}).catch(e=>'MAL '+e.name)"
+PIDE = "Promise.race([new Promise(r=>setTimeout(()=>r('MAL sin respuesta'),25000)),navigator.mediaDevices.getUserMedia({%s:true}).then(s=>{const t=s.getTracks()[0].label;s.getTracks().forEach(t=>t.stop());return 'BIEN '+t}).catch(e=>'MAL '+e.name)])"
 fallos = []
 def ok(n, v, bien): print(('✅' if bien else '❌'), n, '->', v); bien or fallos.append(n)
+
+# Los servicios de Google del móvil simulado se reinician al estrenarlo y cierran las aplicaciones abiertas
+sh('pm disable-user --user 0 com.google.android.gms'); time.sleep(10)
 
 # Control: la misma app sin el permiso de ajustes de sonido, para comprobar la causa del fallo
 p = abre(control); sh(f'pm grant {P} android.permission.RECORD_AUDIO'); print('CONTROL sin MODIFY_AUDIO_SETTINGS:', p(PIDE % 'audio'))
