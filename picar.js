@@ -120,16 +120,31 @@ function picarComprobar() {
     return false;
 }
 
+// Horario del acto de ahora o del siguiente, para enseñarlo debajo de la cámara
+function picarHorarioHTML() {
+    var ahora = Date.now();
+    var acto = picarActos().filter(function(ev) { return picarInicio(ev).getTime() + PICAR_DESPUES >= ahora; })[0];
+    if (!acto) return '<div class="picar-horario">No hay ningún acto próximo en la agenda.</div>';
+    var ini = picarInicio(acto).getTime(), abierto = picarEnHora(acto, ahora);
+    var dia = acto.fecha === fechaHoyLocal() ? 'Hoy' : obtenerNombreDia(acto.fecha) + ' ' + formatearFecha(acto.fecha);
+    return '<div class="picar-horario' + (abierto ? ' abierto' : '') + '"><small>🕘 Horario para picar</small>' +
+        '<strong>' + picarHora(new Date(ini - PICAR_ANTES)) + ' a ' + picarHora(new Date(ini + PICAR_DESPUES)) + '</strong>' +
+        '<span><span class="picar-dia">' + dia + '</span> · ' + esc(acto.titulo || acto.tipo) + '</span>' +
+        '<em>' + (abierto ? 'Ya puedes picar' : 'Todavía no se puede picar') + '</em></div>';
+}
+
 function picarEmpezar() {
     if (!picarPuedeEscanear()) return;
     var yo = picarMovil();
     picarPintar('<p class="picar-ayuda">' + (yo ? 'Hola, <strong>' + esc(yo.nombre) + '</strong>. ' : '') + 'Apunta con la cámara al QR de la banda.</p>' +
         '<div class="picar-visor"><video id="videoPicar" playsinline muted autoplay poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></video><span class="picar-marco"></span></div>' +
-        '<p id="avisoCamara" class="picar-ayuda"></p>');
+        '<p id="avisoCamara" class="picar-ayuda"></p><div id="horarioPicar">' + picarHorarioHTML() + '</div>');
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return picarSinCamara();
     var turno = picarCamara = { activa: true };
     // El APK antiguo se queda en blanco sin dar error: primero una pista y, si no llega imagen, se explica qué hacer
+    // Si llega la hora con la cámara abierta, el horario se actualiza
+    turno.reloj = setInterval(function() { if (picarEl('horarioPicar')) picarEl('horarioPicar').innerHTML = picarHorarioHTML(); }, 15000);
     turno.pista = setTimeout(function() {
         if (turno.activa && !turno.imagen) picarEl('avisoCamara').textContent = 'Si el móvil te pregunta, pulsa «Permitir» para usar la cámara.';
     }, 3000);
@@ -170,6 +185,7 @@ function picarPararCamara() {
     clearTimeout(picarCamara.espera);
     clearTimeout(picarCamara.vigia);
     clearTimeout(picarCamara.pista);
+    clearInterval(picarCamara.reloj);
     if (picarCamara.flujo) picarCamara.flujo.getTracks().forEach(function(t) { t.stop(); });
     picarCamara = null;
 }

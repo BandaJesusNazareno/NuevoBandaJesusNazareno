@@ -1180,6 +1180,26 @@ body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(.pt-completa):not(#t
 
 .picar-visor video { width: 100%; height: 100%; object-fit: cover; }
 
+.picar-horario { max-width: 420px; margin: 0 auto; padding: 14px; box-sizing: border-box; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 14px; background: #0c1a2f; color: #d3dcea; text-align: center; line-height: 1.4; }
+
+.picar-horario small, .picar-horario strong, .picar-horario > span, .picar-horario em { display: block; }
+
+.picar-horario small { color: #ffcf5e; font-size: 0.95rem; }
+
+.picar-horario strong { color: #fff6e2; font-size: 1.6rem; }
+
+.picar-horario em { margin-top: 6px; color: #fca5a5; font-style: normal; font-weight: 600; }
+
+.picar-horario.abierto { border-color: #22c55e; }
+
+.picar-horario.abierto em { color: #4ade80; }
+
+.picar-dia { display: inline-block; }
+
+.picar-dia::first-letter { text-transform: uppercase; }
+
+#avisoCamara:empty { display: none; }
+
 .picar-marco { position: absolute; inset: 16%; border: 3px solid #ffd876; border-radius: 16px; box-shadow: 0 0 0 400px rgba(0, 0, 0, 0.35); }
 
 .picar-mensaje { padding: 40px 10px; text-align: center; }
