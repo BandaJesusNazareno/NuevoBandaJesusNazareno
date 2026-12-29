@@ -28,7 +28,7 @@ class Pagina:
         except Exception: print(sh('logcat -d -t 150')); raise
         while True:
             try: r = json.loads(self.w.recv())
-            except Exception: foto('fallo'); print(sh('logcat -d -t 200')); raise
+            except Exception: foto('fallo'); print('SALIDA', sh(f'dumpsys activity exit-info {P}')[:2500]); raise
             if r.get('id') == self.n: return r
     def __call__(self, js):
         r = self.manda('Runtime.evaluate', expression=js, awaitPromise=True, returnByValue=True, userGesture=True)['result']
@@ -61,7 +61,7 @@ p('cerrarAfinador()'); ok('micrófono', r := p(PIDE % 'audio'), r.startswith('BI
 p("window.r=null;" + (PIDE % 'video') + ".then(x=>window.r=x);0"); time.sleep(2); permitir(); time.sleep(5)
 ok('cámara', r := p('window.r'), str(r).startswith('BIEN'))
 ok('avisa como app (wv)', r := p('navigator.userAgent'), '; wv)' in r)
-p("localStorage.setItem('prueba','1')"); sh('am force-stop ' + P); time.sleep(2)
+p("localStorage.setItem('prueba','1')"); time.sleep(8); sh('am force-stop ' + P); time.sleep(2)
 sh(f'am start -W -n {P}/com.banda.jesusnazareno.Principal'); p = Pagina(); ok('recuerda los datos al cerrar', r := p("localStorage.getItem('prueba')"), r == '1')
 p("(()=>{const a=document.createElement('a');a.download='prueba.txt';a.href=URL.createObjectURL(new Blob(['hola'],{type:'text/plain'}));a.click()})()"); time.sleep(3)
 ok('guarda archivos en Descargas', r := sh('cat /sdcard/Download/prueba.txt'), r == 'hola')
@@ -71,4 +71,5 @@ sh(f'am start -n {P}/com.banda.jesusnazareno.Principal'); time.sleep(2); ok('y l
 sh('input keyevent 4'); time.sleep(2); ok('atrás en el inicio sale sin cerrarla', sh(f'pidof {P}'), bool(sh(f'pidof {P}')) and P not in sh('dumpsys activity activities | grep -m1 topResumedActivity'))
 adb('uninstall', P); adb('install', apk); sh('svc wifi disable; svc data disable'); time.sleep(4); sh(f'am start -W -n {P}/com.banda.jesusnazareno.Principal'); time.sleep(6); foto('5-sin-internet'); sh('svc wifi enable; svc data enable')
 c = sh('logcat -d | grep -E "FATAL EXCEPTION|ANR in" | grep -i banda'); ok('sin cierres inesperados', c, not c)
+print('SALIDA', sh(f'dumpsys activity exit-info {P}')[:1500])
 print('FALLOS:', fallos); sys.exit(bool(fallos))
