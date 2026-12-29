@@ -112,7 +112,7 @@ function afLa(d) { af.la = d ? Math.max(430, Math.min(450, af.la + d)) : 440; af
 function afFrecuencia(x, muestreo) {
     var suma = 0, i, t;
     for (i = 0; i < x.length; i++) suma += x[i] * x[i];
-    if (Math.sqrt(suma / x.length) < 0.008) return 0;
+    if (Math.sqrt(suma / x.length) < 0.004) return 0;
     var min = Math.floor(muestreo / 1700), max = Math.min(Math.floor(muestreo / 110), x.length >> 1), n = x.length - max;
     var d = new Float32Array(max + 1), acumulado = 0;
     d[0] = 1;
@@ -141,16 +141,21 @@ function afNota(frec) {
 function afAlternarEscucha() {
     if (af.escucha) return afPararEscucha();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return afSinMicro();
-    var e = af.escucha = { ultimas: [] };
+    var e = af.escucha = { ultimas: [], mudo: 0 };
     afEl('btnEscucha').textContent = '⏹ Parar';
     afEl('textoAfinador').textContent = 'Si te lo pide, permite el micrófono';
-    e.vigia = setTimeout(function() { if (af.escucha === e && !e.flujo) afSinMicro(); }, 15000);
+    e.vigia = setTimeout(function() { if (af.escucha === e && !e.flujo) afSinMicro({ name: 'SinRespuesta' }); }, 20000);
     var Ctx = window.AudioContext || window.webkitAudioContext;
     e.ctx = new Ctx();
     e.ctx.resume();
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function(flujo) {
+    // Primero sin los filtros del móvil (afinan peor). Si no los admite, con el micrófono normal.
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).catch(function(err) {
+        if (af.escucha !== e) throw err;
+        return new Promise(function(sigue) { setTimeout(sigue, 400); }).then(function() { return navigator.mediaDevices.getUserMedia({ audio: true }); });
+    }).then(function(flujo) {
         if (af.escucha !== e) return flujo.getTracks().forEach(function(t) { t.stop(); });
         e.flujo = flujo;
+        e.ctx.resume();
         var an = e.ctx.createAnalyser();
         an.fftSize = 4096;
         e.ctx.createMediaStreamSource(flujo).connect(an);
@@ -159,11 +164,14 @@ function afAlternarEscucha() {
         afNoDormir(e);
         e.reloj = setInterval(function() {
             an.getFloatTimeDomainData(datos);
+            // Un micrófono que funciona siempre da algo de ruido; todo a cero es que no llega sonido
+            if (!e.oye && datos.some(function(v) { return v !== 0; })) e.oye = true;
+            if (!e.oye && ++e.mudo > 45) return afSinMicro({ name: 'SinSonido' });
             afMostrar(e, afFrecuencia(datos, e.ctx.sampleRate));
         }, 90);
     }).catch(function(err) {
         console.log('Micrófono no disponible:', err);
-        if (af.escucha === e) afSinMicro();
+        if (af.escucha === e) afSinMicro(err);
     });
 }
 
@@ -206,9 +214,15 @@ function afPararEscucha() {
     afEl('agujaAfinador').style.transform = 'rotate(-60deg)';
 }
 
-function afSinMicro() {
+function afSinMicro(err) {
+    var motivo = (err && err.name) || 'NoDisponible', texto = {
+        NotAllowedError: 'El micrófono está bloqueado. Cierra la app del todo, ábrela y prueba otra vez.',
+        NotReadableError: 'El permiso está dado, pero el móvil no deja abrir el micrófono. Cierra otras apps que lo usen y prueba otra vez.',
+        SinSonido: 'El micrófono está abierto, pero no llega sonido.',
+        SinRespuesta: 'El micrófono no responde.'
+    }[motivo] || 'No se puede usar el micrófono.';
     afPararEscucha();
-    afEl('textoAfinador').textContent = 'No se puede usar el micrófono. Dale permiso en los ajustes del móvil. Si no te lo pide, instala la última versión de la app.';
+    afEl('textoAfinador').textContent = texto + ' (' + motivo + ')';
 }
 
 // Que no se apague la pantalla mientras se usa
@@ -297,6 +311,9 @@ function afPararMetro() {
     if (afEl('btnMetro')) { afEl('btnMetro').textContent = '▶ Empezar'; afLuces(-1); }
 }
 
-document.addEventListener('visibilitychange', function() { if (document.hidden) afParar(); });
+document.addEventListener('visibilitychange', function() {
+    // La ventana del permiso también oculta la página: mientras se espera, no se corta
+    if (document.hidden && !(af.escucha && !af.escucha.flujo)) afParar();
+});
 
 afMostrarOpcion();
