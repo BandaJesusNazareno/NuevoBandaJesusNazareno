@@ -1,11 +1,15 @@
 """Prueba el APK en un Android simulado: micrófono, cámara, afinador y botón de atrás."""
-import json, re, subprocess, sys, time, urllib.request
+import base64, io, json, re, subprocess, sys, time, urllib.request
 import websocket
+from PIL import Image
 apk, control = sys.argv[1:3]
 P = 'com.banda.jesusnazareno.pruebas'
 def adb(*a, **k): return subprocess.run(['adb', *a], capture_output=True, timeout=90, **k).stdout
 def sh(c): return adb('shell', c).decode(errors='replace').strip()
-def foto(n): open(f'fotos/{n}.png', 'wb').write(adb('exec-out', 'screencap', '-p'))
+def foto(n):
+    b = adb('exec-out', 'screencap', '-p'); open(f'fotos/{n}.png', 'wb').write(b)
+    i = Image.open(io.BytesIO(b)).convert('RGB'); i.thumbnail((360, 800)); j = io.BytesIO(); i.save(j, 'JPEG', quality=60)
+    print('FOTO', n, base64.b64encode(j.getvalue()).decode())
 class Pagina:
     def __init__(self):
         for _ in range(40):
@@ -19,9 +23,12 @@ class Pagina:
             time.sleep(2)
         print(sh('logcat -d -t 80')); raise SystemExit(f'La página no abre: {err}')
     def manda(self, m, **p):
-        self.n += 1; self.w.send(json.dumps(dict(id=self.n, method=m, params=p)))
+        self.n += 1
+        try: self.w.send(json.dumps(dict(id=self.n, method=m, params=p)))
+        except Exception: print(sh('logcat -d -t 150')); raise
         while True:
-            r = json.loads(self.w.recv())
+            try: r = json.loads(self.w.recv())
+            except Exception: foto('fallo'); print(sh('logcat -d -t 200')); raise
             if r.get('id') == self.n: return r
     def __call__(self, js):
         r = self.manda('Runtime.evaluate', expression=js, awaitPromise=True, returnByValue=True, userGesture=True)['result']

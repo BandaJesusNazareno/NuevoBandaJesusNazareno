@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 salida=$1 version=$2 manifiesto=${3:-AndroidManifest.xml}
 H=$(ls -d "$ANDROID_HOME"/build-tools/*[0-9] | sort -V | tail -1)
-JAR=$(ls -d "$ANDROID_HOME"/platforms/android-*[0-9]/android.jar | sort -V | tail -1)
+JAR=$(ls -d "$ANDROID_HOME"/platforms/android-*/android.jar | grep -E 'android-[0-9.]+/android.jar$' | sort -V | tail -1)
 T=$(mktemp -d)
 echo "$H · $JAR"
 "$H/aapt2" compile --dir res -o "$T/res.zip"
