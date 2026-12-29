@@ -53,8 +53,8 @@ p = abre(control); sh(f'pm grant {P} android.permission.RECORD_AUDIO'); print('C
 
 p = abre(apk); foto('1-inicio')
 # El afinador de verdad, con la ventana de permiso de Android. Solo en este móvil simulado se salta el candado
-p("afPuedeEntrar=()=>true; abrirAfinador(); afAlternarEscucha(); 0"); time.sleep(2); foto('2-permiso')
-ok('sale la ventana de permiso y se toca permitir', '', permitir()); time.sleep(4)
+p("afPuedeEntrar=()=>true; ptAcceso=()=>Promise.resolve(); abrirAfinador(); afAlternarEscucha(); 0"); time.sleep(2); foto('2-permiso')
+ok('sale la ventana de permiso y se toca permitir', '', permitir()); time.sleep(3)
 v = p("[document.getElementById('textoAfinador').textContent, !!(af.escucha && af.escucha.flujo)]"); foto('3-afinador')
 ok('afinador escuchando', v, bool(v[1]) or 'SinSonido' in v[0])
 p('cerrarAfinador()'); ok('micrófono', r := p(PIDE % 'audio'), r.startswith('BIEN'))
