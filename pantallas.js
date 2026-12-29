@@ -5,7 +5,7 @@
 // no confunde "volver arriba" con "recargar", que cerraba la pantalla.
 (function() {
     // De abajo arriba: si hay varias abiertas, manda la última
-    var ORDEN = ['modalAsistencia', 'modalProximamente', 'modalPicar', 'modalPartituras', 'modalContratosSS2027', 'modalHistorial'];
+    var ORDEN = ['modalAsistencia', 'modalProximamente', 'modalPicar', 'modalAfinador', 'modalPartituras', 'modalContratosSS2027', 'modalHistorial'];
     var activa = null;
     var posiciones = {};
     var dedo = null;

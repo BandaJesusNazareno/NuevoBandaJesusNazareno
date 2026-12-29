@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=485">
+    <link rel="stylesheet" href="style.css?v=486">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -52,6 +52,7 @@
         </div>
         <button type="button" id="opcionAsistencia" class="menu-opcion" style="display: none;" onclick="cerrarMenu(); abrirPanelAsistencia()"><span aria-hidden="true">📅</span>Asistencia</button>
         <button type="button" id="opcionPartituras" class="menu-opcion" style="display: none;" onclick="cerrarMenu(); abrirPartituras()"><span aria-hidden="true">🎼</span>Partituras</button>
+        <button type="button" id="opcionAfinador" class="menu-opcion con-candado" onclick="pulsarAfinador()"><span aria-hidden="true">🎯</span><div>Afinador y metrónomo<small>Muy pronto</small></div><span class="candado" role="img" aria-label="Cerrado">🔒</span></button>
         <button type="button" class="menu-opcion admin-only" style="display: none;" onclick="cerrarMenu(); abrirModalProximamente()"><span aria-hidden="true">📜</span>Próximamente</button>
         <button type="button" class="menu-opcion" onclick="cerrarMenu(); pedirClave()"><span aria-hidden="true">⚙️</span>Admin</button>
     </nav>
@@ -491,6 +492,17 @@
         </div>
     </div>
 
+    <!-- Pantalla Completa: Afinador y metrónomo -->
+    <div id="modalAfinador" class="pantalla-completa" style="display: none;">
+        <div class="pantalla-completa-inner">
+            <div class="pantalla-completa-header">
+                <h3>Afinador</h3>
+                <button type="button" class="btn-accion-principal" onclick="cerrarAfinador()">⬅ Volver</button>
+            </div>
+            <div id="contenidoAfinador"></div>
+        </div>
+    </div>
+
     <!-- Pantalla Completa: Partituras -->
     <div id="modalPartituras" class="pantalla-completa" style="display: none;">
         <div class="pantalla-completa-inner">
@@ -545,10 +557,11 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=485"></script>
-    <script src="pantallas.js?v=485"></script>
-    <script src="picar.js?v=485"></script>
-    <script src="partituras.js?v=485"></script>
-    <script src="partituras-foto.js?v=485"></script>
+    <script src="app.js?v=486"></script>
+    <script src="pantallas.js?v=486"></script>
+    <script src="picar.js?v=486"></script>
+    <script src="partituras.js?v=486"></script>
+    <script src="partituras-foto.js?v=486"></script>
+    <script src="afinador.js?v=486"></script>
 </body>
 </html>

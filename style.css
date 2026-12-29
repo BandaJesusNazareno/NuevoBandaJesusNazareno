@@ -1076,6 +1076,59 @@ body:has(#mandosPartitura) #avisoVersion { display: none; }
     @page { size: A4; margin: 14mm; }
 }
 
+/* Afinador y metrónomo */
+.af-esfera { max-width: 440px; margin: 0 auto 16px; padding: 16px 14px 20px; box-sizing: border-box; border: 2px solid rgba(217, 164, 65, 0.6); border-radius: 20px; background: radial-gradient(ellipse at 50% 60%, #14294a, #081426); text-align: center; }
+
+.af-esfera svg { display: block; width: 100%; }
+
+.af-aguja { transform-origin: 150px 150px; transition: transform 0.12s linear; }
+
+.af-nota { margin-top: 6px; color: #fff6e2; font-size: 5rem; font-weight: 700; line-height: 1.05; }
+
+.af-texto { min-height: 1.4em; margin-top: 6px; color: #b9c6dc; font-size: 1.15rem; line-height: 1.35; }
+
+.af-esfera.bien { border-color: #22c55e; background: radial-gradient(ellipse at 50% 60%, #14532d, #06170d); }
+
+.af-esfera.bien .af-nota, .af-esfera.bien .af-texto { color: #86efac; }
+
+.af-esfera.mal .af-texto { color: #fca5a5; }
+
+.af-principal { display: block; margin: 0 auto 18px; padding: 14px 44px; font-size: 1.2rem; }
+
+.af-ajuste { max-width: 440px; margin-left: auto; margin-right: auto; box-sizing: border-box; }
+
+.af-ajuste h3 { margin-bottom: 10px; }
+
+.af-ajuste p { margin-top: 10px; font-size: 0.92rem; }
+
+.af-fila { display: flex; gap: 8px; }
+
+.af-fila button { flex: 1; min-height: 46px; padding: 6px; background: none; border: 1px solid #475672; border-radius: 10px; color: #cbd5e1; font-size: 1.02rem; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+
+.af-fila button.activa { background: var(--oro); border-color: #ffe08a; color: #2b060c; }
+
+.af-luces { display: flex; justify-content: center; gap: 14px; margin: 10px 0 22px; }
+
+.af-luces span { width: 36px; height: 36px; border: 2px solid #475672; border-radius: 50%; background: #0c1a2f; }
+
+.af-luces .fuerte { border-color: #edbb4f; }
+
+.af-luces .encendida { background: #4ade80; border-color: #86efac; box-shadow: 0 0 16px rgba(74, 222, 128, 0.7); }
+
+.af-luces .fuerte.encendida { background: #ffd876; border-color: #ffe9ae; box-shadow: 0 0 20px rgba(255, 216, 118, 0.8); }
+
+.af-tempo { display: flex; align-items: center; justify-content: center; gap: 20px; }
+
+.af-tempo > div { min-width: 150px; text-align: center; }
+
+.af-tempo strong { display: block; color: #fff6e2; font-size: 4.4rem; line-height: 1; }
+
+.af-tempo span { color: #b9c6dc; font-size: 0.95rem; }
+
+.af-tempo button { width: 60px; height: 60px; background: #10233f; border: 1px solid rgba(217, 164, 65, 0.6); border-radius: 50%; color: #ffd876; font-size: 2rem; line-height: 1; cursor: pointer; touch-action: manipulation; }
+
+.af-barra { display: block; width: 100%; max-width: 440px; height: 34px; margin: 14px auto 18px; accent-color: #edbb4f; }
+
 /* Menú lateral */
 .header { padding-left: 74px; padding-right: 74px; }
 
@@ -1098,6 +1151,18 @@ body.menu-abierto .menu-lateral { transform: none; visibility: visible; }
 .menu-opcion { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 14px; margin-bottom: 10px; background: #10233f; border: 1px solid rgba(217, 164, 65, 0.45); border-radius: 14px; color: #fff6e2; font-size: 1.15rem; font-weight: 600; text-align: left; cursor: pointer; }
 
 .menu-opcion span { font-size: 1.35rem; line-height: 1; }
+
+.menu-opcion .candado, .menu-opcion small { display: none; }
+
+.menu-opcion.con-candado { border-color: #475672; color: #a9b5c9; }
+
+.menu-opcion.con-candado small { display: block; margin-top: 2px; font-size: 0.85rem; font-weight: 400; }
+
+.menu-opcion.con-candado .candado { display: block; margin-left: auto; }
+
+.candado.mover { animation: mover-candado 0.4s; }
+
+@keyframes mover-candado { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 
 .menu-opcion:hover, .menu-opcion:active { background: linear-gradient(180deg, #6b0c19, #3b050d); color: #ffd876; }
 

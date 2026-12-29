@@ -958,5 +958,6 @@ function ptMostrarOpcion() {
     ['opcionPartituras', 'opcionAsistencia'].forEach(function(id) {
         ptEl(id).style.display = puedeVerAsistencia() ? 'flex' : 'none';
     });
+    if (typeof afMostrarOpcion === 'function') afMostrarOpcion();
 }
 ptMostrarOpcion();
