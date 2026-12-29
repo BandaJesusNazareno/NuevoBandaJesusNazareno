@@ -938,7 +938,11 @@ window.addEventListener('beforeunload', function(e) { if (pt.editando && pt.camb
 // ---------- Quién puede verlas ----------
 // El móvil unido a un músico para picar se identifica en Firebase; las reglas comprueban que sigue unido.
 function ptAcceso() {
-    if (esAdmin) return Promise.resolve();
+    // Hay que esperar a la sesión: entrar como anónimo antes de tiempo cerraría la del administrador
+    return sesionLista.then(function() { return esAdmin ? null : ptRegistrarMovil(); });
+}
+
+function ptRegistrarMovil() {
     var yo = picarMovil();
     if (!yo) return Promise.reject({ code: 'permission-denied' });
     return (auth.currentUser ? Promise.resolve() : auth.signInAnonymously()).then(function() {
@@ -951,6 +955,8 @@ function ptAcceso() {
 }
 
 function ptMostrarOpcion() {
-    ptEl('opcionPartituras').style.display = esAdmin || picarMovil() ? 'flex' : 'none';
+    ['opcionPartituras', 'opcionAsistencia'].forEach(function(id) {
+        ptEl(id).style.display = puedeVerAsistencia() ? 'flex' : 'none';
+    });
 }
 ptMostrarOpcion();

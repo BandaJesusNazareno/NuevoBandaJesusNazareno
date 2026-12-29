@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0a0f1d">
     <link rel="icon" type="image/png" href="icono-192.png">
     <link rel="apple-touch-icon" href="icono-192.png">
-    <link rel="stylesheet" href="style.css?v=482">
+    <link rel="stylesheet" href="style.css?v=483">
 
     <!-- SDKs de Firebase Compatibles -->
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -50,7 +50,7 @@
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
             </button>
         </div>
-        <button type="button" class="menu-opcion" onclick="cerrarMenu(); abrirPanelAsistencia()"><span aria-hidden="true">📅</span>Asistencia</button>
+        <button type="button" id="opcionAsistencia" class="menu-opcion" style="display: none;" onclick="cerrarMenu(); abrirPanelAsistencia()"><span aria-hidden="true">📅</span>Asistencia</button>
         <button type="button" id="opcionPartituras" class="menu-opcion" style="display: none;" onclick="cerrarMenu(); abrirPartituras()"><span aria-hidden="true">🎼</span>Partituras</button>
         <button type="button" class="menu-opcion admin-only" style="display: none;" onclick="cerrarMenu(); abrirModalProximamente()"><span aria-hidden="true">📜</span>Próximamente</button>
         <button type="button" class="menu-opcion" onclick="cerrarMenu(); pedirClave()"><span aria-hidden="true">⚙️</span>Admin</button>
@@ -545,10 +545,10 @@
     <div id="toastHonor">⭐ ¡Músico de Honor de la Banda!</div>
 
     <!-- Script principal actualizado con versión para la caché -->
-    <script src="app.js?v=482"></script>
-    <script src="pantallas.js?v=482"></script>
-    <script src="picar.js?v=482"></script>
-    <script src="partituras.js?v=482"></script>
-    <script src="partituras-foto.js?v=482"></script>
+    <script src="app.js?v=483"></script>
+    <script src="pantallas.js?v=483"></script>
+    <script src="picar.js?v=483"></script>
+    <script src="partituras.js?v=483"></script>
+    <script src="partituras-foto.js?v=483"></script>
 </body>
 </html>

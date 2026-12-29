@@ -573,6 +573,7 @@ function picarAlCambiarSesion() {
     if (picarEl('modalPicar').style.display === 'block') cerrarPicar();
     picarMostrarBoton();
     if (window.ptMostrarOpcion) ptMostrarOpcion();
+    if (esAdmin && agendaCargada) recuperarPantalla();
     picarSincronizar();
 }
 

@@ -287,8 +287,14 @@ auth.onAuthStateChanged(function(usuario) {
     escucharEventos();
     if (window.picarAlCambiarSesion) picarAlCambiarSesion(); // si picar.js aún no ha cargado, lo hará él
     if (document.getElementById("modalAsistencia").style.display === "block") {
-        cargarComponentesYAsistencia();
+        if (puedeVerAsistencia()) cargarComponentesYAsistencia();
+        else cerrarModalAsistencia();
     }
+});
+
+// Se cumple cuando Firebase ya sabe si había una sesión abierta
+var sesionLista = new Promise(function(listo) {
+    auth.onAuthStateChanged(function() { listo(); });
 });
 
 function crearBotonFlotante() {
@@ -881,7 +887,13 @@ function borrarEvento(id) {
     }
 }
 
+// La asistencia solo la ven el administrador y los móviles registrados para picar
+function puedeVerAsistencia() {
+    return esAdmin || !!picarMovil();
+}
+
 function abrirPanelAsistencia() {
+    if (!puedeVerAsistencia()) return;
     var hoy = fechaHoyLocal();
     var inputFecha = document.getElementById('fechaAsistencia');
     if (inputFecha) {
@@ -1189,7 +1201,9 @@ function cargarComponentesYAsistencia() {
         }
     }
 
-    db.collection("asistencias").get().then(function(snapshotAsistencias) {
+    ptAcceso().then(function() {
+        return db.collection("asistencias").get();
+    }).then(function(snapshotAsistencias) {
         var conteoPorTipo = {}; 
 
         asistenciasPorFecha = {};
@@ -1338,6 +1352,10 @@ function cargarComponentesYAsistencia() {
         });
     }).catch(function(error) {
         console.error("Error al cargar histórico de asistencias:", error);
+        if (estaCarga !== numCargaAsistencia) return;
+        document.getElementById('listaCornetasAsistencia').innerHTML = '<p style="color:#cbd5e1;">' + (error.code === 'permission-denied' ?
+            'Este móvil no está registrado. Pica una vez en un acto y podrás ver la asistencia.' : 'No se ha podido cargar. Comprueba tu conexión.') + '</p>';
+        document.getElementById('listaBateriaAsistencia').innerHTML = '';
     });
 }
 

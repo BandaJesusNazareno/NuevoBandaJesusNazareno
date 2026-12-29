@@ -79,7 +79,8 @@
 
     // Se llama cuando ya ha cargado la agenda
     window.recuperarPantalla = function() {
-        if (!antes || activa) return;
+        // Si aún no se sabe quién es, se intenta otra vez al entrar como administrador
+        if (!antes || activa || !puedeVerAsistencia()) return;
         var v = antes;
         antes = null;
         abrirPanelAsistencia();
@@ -108,7 +109,8 @@ function abrirMenu() {
     document.body.classList.add('menu-abierto');
     var menu = document.getElementById('menuLateral');
     menu.inert = false;
-    menu.querySelector('.menu-opcion').focus({ preventScroll: true });
+    var primera = Array.prototype.filter.call(menu.querySelectorAll('.menu-opcion'), function(b) { return b.style.display !== 'none'; })[0];
+    if (primera) primera.focus({ preventScroll: true });
     document.getElementById('btnMenu').setAttribute('aria-expanded', 'true');
 }
 
