@@ -49,7 +49,7 @@ fallos = []
 def ok(n, v, bien): print(('✅' if bien else '❌'), n, '->', v); bien or fallos.append(n)
 
 # Los servicios de Google del móvil simulado se reinician al estrenarlo y cierran las aplicaciones abiertas
-sh('pm disable-user --user 0 com.google.android.gms'); time.sleep(10)
+sh('settings put global hide_error_dialogs 1'); sh('settings put global heads_up_notifications_enabled 0'); sh('pm disable-user --user 0 com.google.android.gms'); time.sleep(10)
 
 # Control: la misma app sin el permiso de ajustes de sonido, para comprobar la causa del fallo
 p = abre(control); sh(f'pm grant {P} android.permission.RECORD_AUDIO'); print('CONTROL sin MODIFY_AUDIO_SETTINGS:', p(PIDE % 'audio'))
