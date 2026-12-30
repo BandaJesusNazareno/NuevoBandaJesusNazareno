@@ -1,0 +1,69 @@
+name: Aplicación de Android (PRUEBAS)
+
+on:
+  push:
+    branches: [main, aplicacion-android]
+    paths: ['android/**', '.github/workflows/aplicacion.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: aplicacion-android
+
+jobs:
+  crear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fabricar
+        run: |
+          mkdir -p salida fotos
+          android/crear.sh "$PWD/salida/Nazareno-PRUEBAS.apk" ${{ github.run_number }}
+          grep -v MODIFY_AUDIO_SETTINGS android/AndroidManifest.xml > android/control.xml
+          android/crear.sh "$PWD/control.apk" ${{ github.run_number }} control.xml > /dev/null
+      - name: Preparar el móvil simulado
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          pip install -q websocket-client pillow
+      - name: Probar
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -no-boot-anim -camera-back emulated
+          script: python3 android/probar.py salida/Nazareno-PRUEBAS.apk control.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aplicacion
+          path: |
+            salida
+            fotos
+
+  # Solo se publica si las pruebas han ido bien
+  publicar:
+    needs: crear
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aplicacion
+      - name: Poner el enlace de descarga
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view pruebas > /dev/null 2>&1 || gh release create pruebas --prerelease --target "$GITHUB_SHA" \
+            --title "Aplicación de Android (PRUEBAS)" --notes "Versión de pruebas, solo para el administrador. Los músicos siguen con la suya."
+          gh release upload pruebas salida/Nazareno-PRUEBAS.apk --clobber
