@@ -742,31 +742,46 @@ body {
 
 .header-titles p { color: #fdf6e6; font-size: clamp(0.95rem, 4vw, 1.45rem); }
 
-/* Laurel y columnas bajo la cabecera */
+/* Giralda, «Sevilla Eterna» y Torre del Oro bajo la cabecera */
 .cenefa {
     position: relative;
     z-index: 2;
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
+    align-items: flex-end;
+    justify-content: space-between;
     max-width: 640px;
-    margin: -20px auto 0;
+    height: 122px;
+    margin: 10px auto 0;
     padding: 0 16px;
+    box-sizing: border-box;
+    pointer-events: none;
 }
 
-.cenefa-laurel { width: 58px; height: 58px; flex-shrink: 0; }
+.cenefa-torre { height: 118px; flex-shrink: 0; }
 
-.cenefa-columna { width: 48px; flex-shrink: 0; margin-top: 28px; }
+.cenefa-torre:last-child { height: 100px; }
 
-.cenefa-linea {
-    flex: 1;
-    height: 3px;
-    margin-top: 34px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, #b87a1d, #ffd876);
+.cenefa-lema {
+    align-self: flex-start;
+    margin: 0;
+    background: linear-gradient(180deg, #ffe9a6 10%, #f0bd52 55%, #c98a22 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: 1.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.05;
+    text-align: center;
+    text-transform: uppercase;
 }
 
-.cenefa-linea-dcha { background: linear-gradient(90deg, #ffd876, #b87a1d); }
+.cenefa-lema span { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; letter-spacing: 0.3em; text-indent: 0.3em; }
+
+.cenefa-lema span::before, .cenefa-lema span::after { content: ''; flex: 1; height: 2px; border-radius: 2px; background: #e0a83f; }
+
+/* El botón de picar sube al hueco que queda entre las dos torres */
+.cenefa ~ .barra-botones-superior { min-height: 72px; margin-top: -66px; box-sizing: border-box; }
 
 /* Botones */
 .barra-botones-superior { padding: 10px 15px 8px; flex-wrap: wrap; }
@@ -1349,7 +1364,6 @@ body.con-pantalla > *:not(.pantalla-activa):not(.modal):not(.pt-completa):not(#t
     .escudo-img { max-height: 62px; }
     .header-brand { gap: 11px; }
     .header::after { width: 118px; right: -14px; }
-    .cenefa-columna { width: 38px; margin-top: 28px; }
     .badge { font-size: 0.76rem; padding: 6px 11px; }
     .tarjeta-evento { padding: 16px 13px 16px 25px; }
     .tarjeta-titulo { font-size: 1.36rem; }
